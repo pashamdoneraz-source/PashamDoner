@@ -46,19 +46,11 @@ const groups = menu.map(([title, key, rows], category) => {
       else p.variants = [[pizzaSizes[0],i],[pizzaSizes[1],i+1]];
     });
   }
-  if (key === 'burger') {
-    products[6].image = 'menu-burger-chicken-glass.jpg';
-    products[7].image = 'menu-burger-beef-glass.jpg';
-  }
   if (key === 'sets') {
-    for (const [item, chickenImage, beefImage] of [
-      [1, 'menu-doyumlu-chicken-glass.jpg', 'menu-doyumlu-beef-glass.jpg'],
-      [6, 'menu-business-lunch.jpg', 'menu-business-lunch-meat.jpg']
-    ]) {
+    for (const item of [1,6]) {
       const p = products[item];
       p.variants = [['Toyuq dönər',item],['Ət dönər',products.length]];
-      p.image = chickenImage;
-      const beef = {...p, item:products.length, image:beefImage, variantOnly:true};
+      const beef = {...p, item:products.length, variantOnly:true};
       products.push(beef);
       for (const [variant, id] of p.variants) {
         const choice = products[id];
@@ -72,40 +64,6 @@ const groups = menu.map(([title, key, rows], category) => {
 });
 const ordered = [6,0,1,4,2,3,5,7,8].map(i => groups[i]);
 const getProduct = row => groups[row.category]?.products[row.item];
-function photo(product) {
-  if (product.image) {
-    return `<span class="art"><img class="single-product" src="assets/${product.image}" alt="${product.label}" loading="eager"></span>`;
-  }
-  let sheet = groups[product.category].key;
-  let cell = product.item;
-  if (product.category === 0 && [2,7].includes(product.item)) cell = product.item === 2 ? 0 : 7;
-  if (product.category === 1 && product.item === 2) cell = 0;
-  if (sheet === 'pizza') cell = Math.floor(cell / 2);
-  if (['chicken','meat'].includes(sheet) && cell >= 9) {
-    cell = cell - 9 + product.category * 3;
-    sheet = 'extra';
-  } else if (sheet === 'pizza' && cell === 9) {
-    sheet = 'extra'; cell = 6;
-  } else if (sheet === 'burger' && cell >= 8) {
-    sheet = 'extra'; cell -= 1;
-  } else if (sheet === 'drinks' && cell >= 2) {
-    sheet = 'branded';
-    cell -= 2;
-  }
-  if (product.category === 8 && product.item === 10) {
-    return '<span class="art"><img class="single-product" src="assets/menu-branded-v3-cell8.jpg" alt="Fuse Tea şaftalı, 500 ml" loading="eager"></span>';
-  }
-  const version = ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
-  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],extra:[7,8],pizza:[6,7],branded:[6],lahmacun:[6]};
-  if (standaloneCells[sheet]?.includes(cell)) {
-    return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
-  }
-  // The menu sheets have three rows and columns. Position the background
-  // inside the visible square so mobile browsers never defer an offset image.
-  const x = (cell % 3) * 50;
-  const y = Math.floor(cell / 3) * 50;
-  return `<span class="art" style="background-image:url('assets/menu-${sheet}-${version}.jpg');background-position:${x}% ${y}%"></span>`;
-}
 
 const icons = {
   sets:'M3 37q2-12 15-12t15 12ZM3 42q3-3 7 0t8 0 8 0 7 0M4 47h28l-3 6H7ZM37 29l2 21h17l3-21ZM39 29l-4-15 5-1 3 15 1-20h5v19l5-17 5 2-5 17M11 23l-1-9h20l-1 12M8 14h24M20 14l2-8h7',
@@ -135,7 +93,8 @@ function renderMenu() {
     const edge = nav.offsetHeight + 20;
     const index = sections.reduce((current, section, i) =>
       section.getBoundingClientRect().top <= edge ? i : current, 0);
-    const link = links[index];
+    const atBottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const link = links[atBottom ? links.length - 1 : index];
     if (link === active) return;
     active?.removeAttribute('aria-current');
     active = link;
@@ -237,7 +196,7 @@ function productCards(group) {
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
     return `
     <article class="product" data-category="${p.category}" data-item="${p.item}">
-      <button class="open" aria-haspopup="dialog">${photo(p)}<h3>${title}</h3><strong>${priceText(p.cents)}</strong></button>
+      <button class="open" aria-haspopup="dialog"><h3>${title}</h3><strong>${priceText(p.cents)}</strong></button>
       ${variantPicker(p,title)}
       <button class="pill add" aria-label="${title} — Səbətə əlavə et">Səbətə əlavə et</button>
       <div class="stepper" hidden>
@@ -259,8 +218,6 @@ function chooseVariant(card, value) {
   card.dataset.item = value;
   const price = card.querySelector('strong');
   const product = getProduct(card.dataset);
-  const image = card.querySelector('.art');
-  if (product.category === 6 && image) image.outerHTML = photo(product);
   if (price.textContent !== priceText(product.cents)) {
     price.textContent = priceText(product.cents);
     highlightChange(price);
@@ -300,7 +257,6 @@ function detail(card) {
   dialog.scrollTop = 0;
 }
 function showProduct(p) {
-  $('.detail-art').innerHTML = photo(p);
   const pizza = p.category === 2;
   $('#description-title').textContent = p.contents ? 'Setə daxildir' : pizza ? 'Ölçü' : 'Təsvir';
   $('#product-name').textContent = p.label;
@@ -377,7 +333,7 @@ function updateCart() {
   $('#items').innerHTML = cart.map((row, index) => {
     const product = getProduct(row);
     const {label,cents} = product;
-    return `<article>${photo(product)}<div class="item-copy"><b>${label}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
+    return `<article><div class="item-copy"><b>${label}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
       <strong>${priceText(cents*row.quantity)}</strong>
       <div class="qty" data-index="${index}"><button data-change="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}<button data-change="1" aria-label="${label} sayını artır">+</button></div></article>`;
   }).join('') || '<p>Səbətiniz boşdur. <a href="#top">Menyuya bax →</a></p>';
