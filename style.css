@@ -235,7 +235,7 @@ textarea{min-height:68px;resize:vertical}
  #categories i{width:58px;height:58px}
  #categories svg{width:38px;height:38px}
  .product strong{font-size:16px;margin:8px 0 12px}
- .art{width:min(100%,32vw);margin-bottom:8px}
+ .art{width:min(100%,160px);margin-bottom:8px}
  .open{margin-top:-33px}
  .product .pill{font-size:11px;padding:11px 3px;margin-top:auto}
  .heading{margin-bottom:32px}
