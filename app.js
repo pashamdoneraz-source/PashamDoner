@@ -51,25 +51,27 @@ $$('dialog').forEach(dialog => {
   };
 });
 
-const pizzaSizes = ['Kiçik (28 sm)','Böyük (32 sm)'];
+const pizzaSizes = ['Kiçik (28 sm)','Orta (30 sm)','Böyük (32 sm)'];
 const groups = menu.map(([title, key, rows], category) => {
   const options = rows.flatMap(row => {
     const [name, price] = row;
     if (key === 'pizza') {
-      return price.split(' / ').map((value, i) => [name.split(' · ')[0] + ' pizza — ' + pizzaSizes[i].toLocaleLowerCase('az'), Number(value)]);
+      return pizzaSizes.map((size, i) => [name + ' pizza — ' + size.toLocaleLowerCase('az'), price[i]]);
     }
     return [row];
   });
   const products = options.map(([name, price, details, {unavailable = false} = {}], item) => ({
-    category, item, label:name, name, unavailable, cents:Math.round(price * 100),
+    category, item, label:name, name, unavailable:unavailable || price == null,
+    cents:price == null ? null : Math.round(price * 100),
     contents:Array.isArray(details) ? details : null,
     ingredients:typeof details === 'string' ? details : ''
   }));
   // Variants share a card but retain distinct basket identifiers.
   if (key === 'pizza') {
     products.forEach((p, i) => {
-      if (i % 2) p.variantOnly = true;
-      else p.variants = [[pizzaSizes[0],i],[pizzaSizes[1],i+1]];
+      p.size = pizzaSizes[i % pizzaSizes.length];
+      if (i % pizzaSizes.length) p.variantOnly = true;
+      else p.variants = pizzaSizes.map((size, offset) => [size, i + offset]);
     });
   }
   if (key === 'burger') {
@@ -150,9 +152,13 @@ function variantPicker(p, title, selected = p.item, scope = 'card') {
       <span>${selectedLabel}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
     </button>
     <div class="options" role="listbox" id="${name}" aria-label="${title} — seçim" hidden>
-      ${p.variants.map(([label,id]) => `<button type="button" role="option" tabindex="-1" data-value="${id}" aria-selected="${id===selected}">
-        <span>${label}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.4 3.4L13 5"/></svg>
-      </button>`).join('')}
+      ${p.variants.map(([label,id]) => {
+        const blocked = groups[p.category].products[id].unavailable;
+        return `<button type="button" role="option" tabindex="-1" data-value="${id}" aria-selected="${id===selected}" ${blocked ? 'disabled aria-disabled="true"' : ''}>
+          <span>${label}</span>
+          ${blocked ? '<small>Mövcud deyil</small>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.4 3.4L13 5"/></svg>'}
+        </button>`;
+      }).join('')}
     </div>
   </div>`;
 }
@@ -191,7 +197,7 @@ document.addEventListener('click', e => {
     return;
   }
   const option = e.target.closest('[role=option]');
-  if (!option) return;
+  if (!option || option.disabled) return;
   setPicker(picker,option.dataset.value);
   closePicker(picker,true);
   picker.dispatchEvent(new CustomEvent('variantchange',{bubbles:true,detail:option.dataset.value}));
@@ -214,7 +220,7 @@ document.addEventListener('keydown', e => {
   if (!['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
   e.preventDefault();
   if (list.hidden) return openPicker(picker);
-  const options = [...list.children];
+  const options = [...list.querySelectorAll('[role=option]:enabled')];
   const index = options.indexOf(e.target);
   const next = e.key === 'Home' ? 0 : e.key === 'End' ? options.length-1 : index + (e.key === 'ArrowUp' ? -1 : 1);
   options[(next+options.length)%options.length].focus({preventScroll:true});
@@ -326,7 +332,7 @@ function showProduct(p) {
     description.replaceChildren(list);
     return;
   }
-  description.textContent = p.ingredients || (pizza ? pizzaSizes[p.item % 2] : p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.');
+  description.textContent = p.ingredients || p.size || p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.';
 }
 $('#grid').onclick = e => {
   const card = e.target.closest('.product');

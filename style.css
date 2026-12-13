@@ -86,7 +86,9 @@ h2{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.02em;color:var(--dark);line
 .variant.above .options{top:auto;bottom:calc(100% + 6px)}
 .options[hidden]{display:none}
 .options [role=option]{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 11px;border-radius:9px;color:var(--ink);font-size:13px;text-align:left}
-.options [role=option]:hover,.options [role=option]:focus-visible{background:var(--wash);color:var(--dark);outline:0}
+.options [role=option]:enabled:hover,.options [role=option]:focus-visible{background:var(--wash);color:var(--dark);outline:0}
+.options [role=option]:disabled{cursor:not-allowed;flex-direction:column;align-items:flex-start;line-height:1.4;color:#786962}
+.options [role=option] small{font-size:11px;font-weight:600}
 .options [role=option] svg{width:0;height:16px;color:var(--brand);opacity:0}
 .options [role=option][aria-selected=true]{background:var(--wash);color:var(--brand);font-weight:700}
 .options [role=option][aria-selected=true] svg{width:16px;opacity:1}

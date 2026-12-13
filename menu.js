@@ -38,7 +38,19 @@ const menu = [
    ['Ət Dönər Plovüstü 240 qr',11.00,'Tabaqda plov üstündə ət dönər 110 qr, xiyar, pomidor'],
    ['Ət Dönər İsgəndər 220 qr',12.00,'Tabaqda ət dönər 120 qr, üzərində qatıq, suxarı, közlənmiş pomidor və bibər']
  ]],
- ['Pizzalar','pizza',[['Marqarita · kiçik / böyük','8.00 / 11.00'],['Sosisli · kiçik / böyük','8.00 / 11.00'],['Kolbasalı · kiçik / böyük','8.00 / 11.00'],['Göbələkli · kiçik / böyük','8.00 / 11.00'],['Peperoni · kiçik / böyük','8.00 / 12.00'],['Sucuqlu · kiçik / böyük','9.00 / 12.00'],['Toyuqlu · kiçik / böyük','9.00 / 13.00'],['Ətli · kiçik / böyük','10.00 / 14.00'],['Qarışıq · kiçik / böyük','10.00 / 14.00'],['Paşam · kiçik / böyük','11.00 / 15.00']]],
+ ['Pizzalar','pizza',[
+   // Prices for 28, 30 and 32 cm respectively. A null price disables that size.
+   ['Marqarita',[8.00,11.00,null]],
+   ['Sosisli',[8.00,11.00,null]],
+   ['Kolbasalı',[8.00,11.00,null]],
+   ['Göbələkli',[8.00,11.00,null]],
+   ['Peperoni',[8.00,12.00,null]],
+   ['Sucuqlu',[9.00,12.00,null]],
+   ['Toyuqlu',[9.00,13.00,null]],
+   ['Ətli',[10.00,14.00,null]],
+   ['Qarışıq',[10.00,14.00,null]],
+   ['Paşam',[11.00,15.00,null]]
+ ]],
  ['Pidelər','pide',[
    ['Pide Pendirli 260 qr',6.00,'Sadə xəmir üzərində pendir'],
    ['Pide Toyuqlu 290 qr',6.00,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
