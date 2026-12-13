@@ -198,10 +198,9 @@ function productCards(group) {
     <article class="product" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog"><h3>${title}</h3><strong>${priceText(p.cents)}</strong></button>
       ${variantPicker(p,title)}
-      <button class="pill add" aria-label="${title} — Səbətə əlavə et">Səbətə əlavə et</button>
-      <div class="stepper" hidden>
-        <button data-step="-1" aria-label="${title} sayını azalt">−</button>
-        <b aria-live="polite"></b>
+      <div class="stepper">
+        <button data-step="-1" aria-label="${title} sayını azalt" disabled>−</button>
+        <b aria-live="polite">0</b>
         <button data-step="1" aria-label="${title} sayını artır">+</button>
       </div>
     </article>`;
@@ -235,8 +234,7 @@ function syncCard(card) {
   const stepper = card.querySelector('.stepper');
   const value = stepper.querySelector('b');
   if (value.textContent === String(quantity)) return;
-  card.querySelector('.add').hidden = quantity > 0;
-  stepper.hidden = quantity === 0;
+  stepper.querySelector('[data-step="-1"]').disabled = quantity === 0;
   value.textContent = quantity;
 }
 
@@ -292,12 +290,9 @@ $('#grid').onclick = e => {
   const p = getProduct(card.dataset);
   if (e.target.closest('.open')) return detail(card);
   const step = e.target.closest('[data-step]');
-  if (step || e.target.closest('.add')) {
-    const keyboard = e.detail === 0;
-    changeQuantity(p, step ? Number(step.dataset.step) : 1);
-    if (keyboard && !step) card.querySelector('[data-step="1"]').focus({preventScroll:true});
-    if (keyboard && step && !card.querySelector('.add').hidden) card.querySelector('.add').focus({preventScroll:true});
-  }
+  if (!step) return;
+  changeQuantity(p, Number(step.dataset.step));
+  if (e.detail === 0 && step.disabled) card.querySelector('[data-step="1"]').focus({preventScroll:true});
 };
 // Keep old drink IDs from being mistaken for different products after removals.
 function loadBasket() {
