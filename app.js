@@ -53,14 +53,15 @@ $$('dialog').forEach(dialog => {
 
 const pizzaSizes = ['Kiçik (28 sm)','Böyük (32 sm)'];
 const groups = menu.map(([title, key, rows], category) => {
-  const options = rows.flatMap(([name, price, details]) => {
+  const options = rows.flatMap(row => {
+    const [name, price] = row;
     if (key === 'pizza') {
       return price.split(' / ').map((value, i) => [name.split(' · ')[0] + ' pizza — ' + pizzaSizes[i].toLocaleLowerCase('az'), Number(value)]);
     }
-    return [[name, price, details]];
+    return [row];
   });
-  const products = options.map(([name, price, details], item) => ({
-    category, item, label:name, name, cents:Math.round(price * 100),
+  const products = options.map(([name, price, details, {isNew = false} = {}], item) => ({
+    category, item, label:name, name, isNew, cents:Math.round(price * 100),
     contents:Array.isArray(details) ? details : null,
     ingredients:typeof details === 'string' ? details : ''
   }));
@@ -226,7 +227,10 @@ function productCards(group) {
     return `
     <article class="product${p.ingredients ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">
-        <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
+        <div class="product-heading">
+          <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
+          ${p.isNew ? '<span class="new-label">Yeni</span>' : ''}
+        </div>
         ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : `<strong>${priceText(p.cents)}</strong>`}
       </button>
       ${p.ingredients ? `<strong>${priceText(p.cents)}</strong>` : ''}
