@@ -93,7 +93,7 @@ const groups = menu.map(([title, key, rows], category) => {
   }
   return {title:key === 'sets' ? 'Kombo menyular' : title, key, products};
 });
-const ordered = [6,0,1,4,2,3,5,7,8].map(i => groups[i]);
+const ordered = [0,1,4,2,3,5,7,6,8].map(i => groups[i]);
 const getProduct = row => groups[row.category]?.products[row.item];
 
 const icons = {
