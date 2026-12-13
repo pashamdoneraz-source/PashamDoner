@@ -93,6 +93,8 @@ const menu = [
    ['Fanta 0,3 l',1],
    ['Fanta 0,5 l',2],
    ['Fanta 330 ml (banka)',2.50],
+   ['Sprite 0,3 l',1],
+   ['Sprite 0,5 l',2],
    ['Sprite 330 ml (banka)',2.50],
    ['Ice Tea 330 ml (banka)',2.50]
  ]]
