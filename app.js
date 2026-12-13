@@ -60,8 +60,8 @@ const groups = menu.map(([title, key, rows], category) => {
     }
     return [row];
   });
-  const products = options.map(([name, price, details], item) => ({
-    category, item, label:name, name, cents:Math.round(price * 100),
+  const products = options.map(([name, price, details, {unavailable = false} = {}], item) => ({
+    category, item, label:name, name, unavailable, cents:Math.round(price * 100),
     contents:Array.isArray(details) ? details : null,
     ingredients:typeof details === 'string' ? details : ''
   }));
@@ -228,6 +228,14 @@ function removeButton(label, hidden = false) {
 
 function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
+    if (p.unavailable) return `
+      <article class="product unavailable" data-category="${p.category}" data-item="${p.item}" aria-disabled="true">
+        <div><h3>${p.label}</h3><strong>${priceText(p.cents)}</strong></div>
+        <span class="stock-status">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+          Mövcud deyil
+        </span>
+      </article>`;
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
     return `
     ${p.sectionTitle ? `<h2 class="subheading">${p.sectionTitle}</h2>` : ''}
@@ -271,6 +279,7 @@ $('#grid').addEventListener('variantchange', event => {
 
 function syncCard(card) {
   const product = getProduct(card.dataset);
+  if (product.unavailable) return;
   const quantity = cart.find(row => getProduct(row) === product)?.quantity ?? 0;
   const stepper = card.querySelector('.stepper');
   const value = stepper.querySelector('b');
@@ -336,6 +345,7 @@ try {
 } catch { /* Storage may be disabled. */ }
 const total = () => cart.reduce((sum,row) => sum + getProduct(row).cents * row.quantity, 0);
 function changeQuantity(product, step) {
+  if (product.unavailable) return;
   const delta = Number(step);
   const row = cart.find(r => getProduct(r) === product);
   if (row) {

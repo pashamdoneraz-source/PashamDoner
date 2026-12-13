@@ -83,6 +83,7 @@ const menu = [
  ['Şorbalar','soup',[['Mərci yarım',1.50],['Mərci tam',3],['Toyuq şorbası',4.50],['Tomat şorbası',4.50],['Göbələk şorbası',4.50]]],
  ['İçkilər','drinks',[
    ['Paket Ayran',1.50],
+   ['Təbii Limonad',2.50,null,{unavailable:true}],
    ['Coca-Cola 0,3 l',1],
    ['Coca-Cola 0,5 l',2],
    ['Coca-Cola 330 ml (banka)',2.50],
