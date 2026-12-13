@@ -33,12 +33,6 @@ playIntro();
 const priceText = cents => '₼' + (cents / 100).toFixed(2);
 const branch = {name:'Masazır', address:'Masazır qəsəbəsi, Qurtuluş 93 yaşayış kompleksi', phone:'+994 51 515 52 75'};
 const whatsapp = message => 'https://wa.me/994773413525?text=' + encodeURIComponent(message);
-function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-}
-function save(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-}
 function showLocation({name, phone, address}) {
   $$('[data-city]').forEach(node => node.textContent = name);
   $$('[data-address]').forEach(node => node.textContent = address);
@@ -57,7 +51,6 @@ $$('dialog').forEach(dialog => {
   };
 });
 
-// Keep the original category and item indices for saved baskets.
 const pizzaSizes = ['Kiçik (28 sm)','Böyük (32 sm)'];
 const groups = menu.map(([title, key, rows], category) => {
   const options = rows.flatMap(([name, price, contents]) => {
@@ -332,24 +325,11 @@ $('#grid').onclick = e => {
   changeQuantity(p, step.dataset.step);
   if (e.detail === 0 && (step.disabled || step.hidden)) card.querySelector('[data-step="1"]').focus({preventScroll:true});
 };
-const basketKey = 'pasham-cart-v3';
-function loadBasket() {
-  const current = read(basketKey, null);
-  if (current !== null) return current;
-  // The first nine drink IDs were the same in both previous menus.
-  // Discard discontinued drinks instead of reusing their positions.
-  const old = read('pasham-cart-v2', null) ?? read('pasham-cart', []);
-  if (!Array.isArray(old)) return [];
-  const drinkIds = [0, null, 1, 2, 3, 6, 7, 8, 9];
-  return old.flatMap(row => {
-    if (row?.category !== 8) return [row];
-    const item = drinkIds[row.item];
-    return Number.isInteger(item) ? [{...row, item}] : [];
-  });
-}
-const saved = loadBasket();
-let cart = Array.isArray(saved) ? saved.filter(row => row && Number.isInteger(row.category) &&
-  Number.isInteger(row.item) && getProduct(row) && Number.isSafeInteger(row.quantity) && row.quantity>0) : [];
+// Orders last only for the current page. Clear baskets saved by earlier versions.
+const cart = [];
+try {
+  for (const key of ['pasham-cart', 'pasham-cart-v2', 'pasham-cart-v3']) localStorage.removeItem(key);
+} catch { /* Storage may be disabled. */ }
 const total = () => cart.reduce((sum,row) => sum + getProduct(row).cents * row.quantity, 0);
 function changeQuantity(product, step) {
   const delta = Number(step);
@@ -364,7 +344,6 @@ function changeQuantity(product, step) {
   highlightChange($('#count'));
 }
 function updateCart() {
-  save(basketKey, cart);
   $('.floating').hidden = !cart.length;
   $('#count').textContent = cart.reduce((sum,r) => sum+r.quantity,0);
   $('#subtotal').textContent = $('#total strong').textContent = priceText(total());
@@ -396,7 +375,6 @@ $('#items').onclick = e => {
     next.focus({preventScroll:true});
   }
 };
-$('.floating').onclick = () => { $('#basket').showModal(); $('#basket').scrollTop = 0; };
 const form = $('#checkout');
 const deliveryAddress = form.elements.namedItem('address');
 const deliveryAddressLabel = $('#delivery-address');
@@ -407,7 +385,12 @@ function updateFulfillment() {
   deliveryAddressLabel.hidden = !isDelivery;
   if (!isDelivery) deliveryAddress.setCustomValidity('');
 }
-updateFulfillment();
+// Clear any fields the browser restored on reload, but keep edits on reopening.
+$('.floating').addEventListener('click', () => {
+  form.reset();
+  updateFulfillment();
+}, {once:true});
+$('.floating').onclick = () => { $('#basket').showModal(); $('#basket').scrollTop = 0; };
 form.addEventListener('change', event => {
   if (event.target.name === 'fulfillment') updateFulfillment();
 });
