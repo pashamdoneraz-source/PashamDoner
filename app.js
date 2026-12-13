@@ -105,10 +105,14 @@ function photo(product) {
     const meat = product.item === 9;
     const image = meat ? 'menu-business-lunch-meat.jpg' : 'menu-business-lunch.jpg';
     const label = meat ? 'Ət dönəri, mərci və ayran' : 'Toyuq dönəri, mərci və ayran';
-    return `<span class="art"><img class="single-product" src="assets/${image}" alt="${label}" loading="lazy"></span>`;
+    return `<span class="art"><img class="single-product" src="assets/${image}" alt="${label}" loading="eager"></span>`;
   }
   const version = sheet === 'sets' && cell === 6 ? 'v3' :
     ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
+  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6],extra:[7,8],pizza:[6,7],branded:[6]};
+  if (standaloneCells[sheet]?.includes(cell)) {
+    return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
+  }
   return `<span class="art" style="--scale:${size * 100}%;--x:${-(cell % size) * 100}%;--y:${-Math.floor(cell / size) * 100}%"><img src="assets/menu-${sheet}-${version}.jpg" alt="" loading="lazy"></span>`;
 }
 $('#gallery').innerHTML = [0,2,5,6].map(id => `<a href="#menu/sets" aria-label="${groups[6].products[id].label}">${photo(groups[6].products[id])}</a>`).join('');
