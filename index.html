@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dc1d1f">
+  <meta name="description" content="Paşam Dönər — Masazır filialı. Menyu, qiymətlər və WhatsApp ilə sifariş.">
+  <title>Paşam Dönər | Dönərin əsl ləzzəti</title>
+  <link rel="icon" type="image/svg+xml" href="assets/pasam-icon.svg">
+  <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="menu.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <filter id="food-edge" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 -5 -5 15 0"/>
+  </filter>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 3.3 3.7L2 22l2-5Z"/><path fill="currentColor" stroke="none" d="M8 6.5c-2.5 1.8-1 5 .8 7s5.3 4.3 7.6 3.1c.9-.5 1.5-2.1 1-2.5l-2.6-1.3c-.8-.3-1.2 1.6-1.9 1.3a8.5 8.5 0 0 1-3.7-3.5c-.3-.6 1.2-1.1 1-1.9L9.1 6.5Z"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H3c-2 9 9 20 18 18v-5l-5-2-2 2q-4-2-6-6l2-2-2-5Z"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></symbol>
+</svg>
+<header>
+  <nav class="wrap topnav" aria-label="Əsas menyu">
+    <div class="nav-left"><a href="#haqqimizda">Haqqımızda</a><a href="#elaqe">Əlaqə</a><a data-phone></a></div>
+    <a class="logo" href="#top" aria-label="Paşam Dönər — Ana səhifə"><img src="assets/pasam-logo.svg" alt="Paşam Dönər" width="177" height="69"></a>
+    <div class="nav-right"><a href="#menu">Menyu</a><a href="#filiallar">Ünvanımız</a>
+      <a class="pill whatsapp" target="_blank" rel="noopener" data-chat><svg><use href="#wa"/></svg><span><span data-city></span> filialına<br>WhatsApp-la yaz</span></a>
+    </div>
+    <button class="toggle" aria-label="Menyunu aç" aria-expanded="false" aria-controls="mobile"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  </nav>
+  <nav id="mobile" hidden><a href="#menu">Menyu</a><a href="#haqqimizda">Haqqımızda</a><a href="#filiallar">Ünvanımız</a><a href="#elaqe">Əlaqə</a><a data-phone></a></nav>
+  <a id="location" href="#filiallar"><svg><use href="#pin"/></svg><span data-city></span> filialı</a>
+</header>
+<main>
+  <section class="hero home">
+    <div class="wrap hero-inner">
+      <div class="copy">
+        <p class="eyebrow">Şahlara, paşalara layiq dönər</p>
+        <h1>DÖNƏRİN<br>ƏSL LƏZZƏTİ</h1>
+        <p class="intro">İsti çörəkdə dönər, sobadan təzə çıxan pide, bol pendirli pizza və xırtıldayan kartof fri. Sevdiyin dadları seç, dostlarınla və ailənlə paylaş.</p>
+        <div class="actions"><a class="pill" href="#menu">Menyuya bax</a><a class="pill outline" href="#filiallar">Ünvanımız</a></div>
+      </div>
+      <img class="hero-food" src="assets/food-burger-v2.jpg" alt="Paşam Dönər toyuq çizburgeri" fetchpriority="high">
+    </div>
+  </section>
+  <section class="wrap catalogue" aria-label="Menyu">
+    <div class="home"><p>Hər zövqə uyğun seçimlər</p><h2>MENYUMUZ</h2></div>
+    <div id="page-heading" hidden><h1></h1><nav aria-label="Səhifə yolu" id="crumbs"></nav></div>
+    <nav id="categories" aria-label="Menyu kateqoriyaları" hidden></nav>
+    <div id="grid"></div>
+    <a id="all" class="pill" href="#menu/all">Bütün məhsullar</a>
+  </section>
+  <section class="about home" id="haqqimizda">
+    <div class="inner split">
+      <div>
+        <p class="label">Paşam Dönər haqqında</p>
+        <h2>DADA<br><span>ÖNƏM VERİRİK</span></h2>
+        <p>Paşam Dönərdə dönəri zövqünə uyğun seçə bilərsən. Çörəkdə və ya lavaşda, toyuq və ya ət ilə, plov üstündə və ya İsgəndər üsulu ilə hazırlayırıq.</p>
+        <p>Nahar üçün bir kasa isti şorba ilə dönəri birləşdir. Böyük süfrə üçün isə qarışıq pizza, lahmacun və içkidən ibarət ailəvi seti seç. Masazır filialımızda səni gözləyirik.</p>
+        <ul class="suggestions">
+          <li><a href="#menu/chicken">Dönər</a>Çörəkdə, lavaşda və porsiyada</li>
+          <li><a href="#menu/pide">Pide</a>Pendirli, qiyməli və sucuklu</li>
+          <li><a href="#menu/pizza">Pizza</a>Kiçik və böyük ölçüdə</li>
+          <li><a href="#menu/sets">Setlər</a>Nahar və ailə üçün seçimlər</li>
+        </ul>
+      </div>
+      <div id="gallery"></div>
+    </div>
+  </section>
+  <section class="branches home" id="filiallar">
+    <div class="inner">
+      <div class="heading"><p class="label">Sizə daha yaxın</p><h2>MASAZIR FİLİALI</h2></div>
+      <div class="map"><iframe loading="lazy" title="Filialın xəritəsi" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div><span data-address></span><a target="_blank" rel="noopener" data-map>Xəritədə bax →</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="contact home" id="elaqe">
+    <div class="inner">
+      <div class="heading"><p class="label">Bizimlə əlaqə</p><h2>ƏLAQƏ</h2></div>
+      <div class="split">
+        <div class="contact-links">
+          <a data-map target="_blank" rel="noopener"><i><svg><use href="#pin"/></svg></i><span><small>Ünvanımız</small><span data-address></span></span></a>
+          <a id="contact-phone"><i><svg><use href="#phone"/></svg></i><span><small>Telefon</small><span id="number"></span></span></a>
+          <a data-chat target="_blank" rel="noopener"><i><svg><use href="#wa"/></svg></i><span><small>WhatsApp</small>+994 77 341 35 25</span></a>
+          <a href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><i><svg><use href="#ig"/></svg></i><span><small>Instagram</small>@pashamdoner</span></a>
+        </div>
+        <a class="store" href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><strong>Paşam Dönər</strong><span>Masazır filialı</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="inner">
+    <div class="footer-top">
+      <div><a class="wordmark" href="#top"><img src="assets/pasam-logo.svg" alt="Paşam Dönər" width="177" height="69"></a>
+        <p>Şahlara, paşalara layiq dönər. Toyuq və ət dönəri, pizza, pide və ailəvi setlər.</p>
+        <a class="social" href="https://www.instagram.com/pashamdoner/" aria-label="Instagram" target="_blank" rel="noopener"><svg><use href="#ig"/></svg></a>
+      </div>
+      <nav><h3>MENYU</h3><a href="#menu/chicken">Toyuq dönər</a><a href="#menu/burger">Burgerlər</a><a href="#menu/pizza">Pizzalar</a><a href="#menu/drinks">İçkilər</a><a href="#menu/sets">Kombo menyular</a></nav>
+      <nav><h3>PAŞAM DÖNƏR</h3><a href="#haqqimizda">Haqqımızda</a><a href="#filiallar">Ünvanımız</a><a href="#elaqe">Əlaqə</a></nav>
+    </div>
+    <div class="copyright">© Paşam Dönər. Bütün hüquqlar qorunur.</div>
+  </div>
+</footer>
+<button class="pill floating" hidden><svg><use href="#cart"/></svg>Səbət <b id="count" aria-live="polite"></b></button>
+<dialog id="product" aria-labelledby="product-name">
+  <button class="close" aria-label="Bağla">×</button>
+  <h2><span id="product-name"></span> <span id="product-price"></span></h2>
+  <div class="detail-art"></div>
+  <div id="detail-options"></div>
+  <div class="info">
+    <div><h3 id="description-title">Təsvir</h3><p id="description" aria-live="polite"></p></div>
+    <div><h3>Əlavə məlumat</h3><p>Kateqoriya <span id="product-group"></span></p><p>Qiymət <span id="unit-price"></span></p></div>
+  </div>
+  <button class="pill" id="buy">Səbətə əlavə et</button>
+</dialog>
+<dialog id="basket" aria-labelledby="cart-title">
+  <button class="close" aria-label="Səbəti bağla">×</button>
+  <h2 id="cart-title">Səbətim</h2>
+  <div id="items"></div>
+  <div id="total">Yekun <strong></strong></div>
+  <form id="checkout">
+    <strong><span data-city></span> filialı</strong>
+    <label>Adınız<input autocomplete="name" name="name" maxlength="70" required placeholder="Ad və soyad"></label>
+    <label>Telefon nömrəniz<input name="phone" autocomplete="tel" type="tel" maxlength="24" required placeholder="+994 __ ___ __ __"></label>
+    <label>Çatdırılma ünvanı<textarea name="address" autocomplete="street-address" maxlength="300" required placeholder="Küçə, bina, mənzil"></textarea></label>
+    <label>Sifariş qeydi (istəyə bağlı)<textarea name="note" maxlength="300"></textarea></label>
+    <p>Çatdırılma haqqını WhatsApp-da dəqiqləşdirin. Sifarişi tamamlamaq üçün açılan söhbətdə mesajı göndərin.</p>
+    <button type="submit" class="pill"><svg><use href="#wa"/></svg>WhatsApp ilə sifariş et</button>
+  </form>
+</dialog>
+</body>
+</html>
