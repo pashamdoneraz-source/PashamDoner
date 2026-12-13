@@ -158,6 +158,13 @@ dialog h2{font-size:30px;margin:5px 38px 20px 0}
 .qty button{width:30px;height:30px;background:#ffeded;color:var(--red);border-radius:50%;font-size:18px}
 #total{margin-top:18px;font-size:20px;font-weight:700;color:var(--dark)}
 #checkout{display:grid;gap:14px;margin-top:20px;font-size:13px}
+.fulfillment{display:grid;gap:9px;border:1px solid #f0caca;border-radius:16px;padding:14px;margin:0}
+.fulfillment legend{padding:0 6px;color:#222936;font-weight:700}
+.fulfillment label{display:flex;align-items:center;gap:10px;padding:11px 13px;margin:0;border:1px solid #e7dddd;border-radius:12px;background:#fff;cursor:pointer;transition:border-color 140ms,background-color 140ms}
+.fulfillment label:has(input:checked){border-color:var(--red);background:#fff6f4;color:var(--dark)}
+.fulfillment input[type=radio]{appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;margin:0;padding:0;border:1.5px solid #b8bec5;border-radius:50%;background:white}
+.fulfillment input[type=radio]:checked{border-color:var(--red);background:radial-gradient(circle,var(--red) 0 4px,white 4.5px)}
+.fulfillment input[type=radio]:focus-visible{outline:3px solid #ffab22;outline-offset:3px}
 label{font-weight:600}
 input,textarea,select{display:block;width:100%;border-radius:12px;border:1px solid #dcdcdc;font-weight:400;padding:10px 12px;background:#fff;margin-top:5px;font-size:15px}
 textarea{min-height:68px;resize:vertical}

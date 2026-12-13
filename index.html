@@ -126,11 +126,17 @@
   <div id="total">Yekun <strong></strong></div>
   <form id="checkout">
     <strong><span data-city></span> filialı</strong>
+    <fieldset class="fulfillment">
+      <legend>Sifariş üsulu</legend>
+      <label><input type="radio" name="fulfillment" value="pickup" required> Filialdan özüm götürəcəyəm</label>
+      <label><input type="radio" name="fulfillment" value="delivery" required> Çatdırılma istəyirəm</label>
+    </fieldset>
     <label>Adınız<input autocomplete="name" name="name" maxlength="70" required placeholder="Ad və soyad"></label>
     <label>Telefon nömrəniz<input name="phone" autocomplete="tel" type="tel" maxlength="24" required placeholder="+994 __ ___ __ __"></label>
-    <label>Çatdırılma ünvanı<textarea name="address" autocomplete="street-address" maxlength="300" required placeholder="Küçə, bina, mənzil"></textarea></label>
+    <label id="delivery-address" hidden>Çatdırılma ünvanı<textarea name="address" autocomplete="street-address" maxlength="300" placeholder="Küçə, bina, mənzil"></textarea></label>
     <label>Sifariş qeydi (istəyə bağlı)<textarea name="note" maxlength="300"></textarea></label>
-    <p>Çatdırılma haqqını WhatsApp-da dəqiqləşdirin. Sifarişi tamamlamaq üçün açılan söhbətdə mesajı göndərin.</p>
+    <p id="fulfillment-note" aria-live="polite">Sifariş üçün götürmə üsulunu seçin.</p>
+    <p>Sifarişi tamamlamaq üçün açılan WhatsApp söhbətində mesajı göndərin.</p>
     <button type="submit" class="pill"><svg><use href="#wa"/></svg>WhatsApp ilə sifariş et</button>
   </form>
 </dialog>

@@ -369,12 +369,26 @@ $('#items').onclick = e => {
 };
 $('.floating').onclick = () => { $('#basket').showModal(); $('#basket').scrollTop = 0; };
 const form = $('#checkout');
+const deliveryAddress = form.elements.namedItem('address');
+const deliveryAddressLabel = $('#delivery-address');
+function updateFulfillment() {
+  const method = form.querySelector('input[name="fulfillment"]:checked')?.value;
+  const isDelivery = method === 'delivery';
+  deliveryAddress.required = isDelivery;
+  deliveryAddressLabel.hidden = !isDelivery;
+  $('#fulfillment-note').textContent = isDelivery
+    ? 'Çatdırılma haqqı WhatsApp-da dəqiqləşdiriləcək.'
+    : method === 'pickup' ? 'Sifarişi filialdan özünüz götürəcəksiniz.' : 'Sifariş üçün götürmə üsulunu seçin.';
+}
+form.addEventListener('change', event => {
+  if (event.target.name === 'fulfillment') updateFulfillment();
+});
 form.oninput = e => e.target.setCustomValidity('');
 form.onsubmit = event => {
   event.preventDefault();
   if (!cart.length) return;
   const data = Object.fromEntries(new FormData(form));
-  for (const key of ['name','address','phone']) {
+  for (const key of ['name','phone',...(data.fulfillment === 'delivery' ? ['address'] : [])]) {
     const field = form.elements.namedItem(key);
     if (!data[key].trim()) field.setCustomValidity('Bu sahəni doldurun.');
     if (key === 'phone' && !/^\+?[\d ()-]+$/.test(data.phone.trim())) field.setCustomValidity('Telefon nömrənizi yoxlayın.');
@@ -387,8 +401,11 @@ form.onsubmit = event => {
   });
   const message = [
     `Salam! ${branch.name} filialından sifariş vermək istəyirəm.`, '', ...lines, '',
-    'Yekun: ' + priceText(total()), 'Çatdırılma haqqı: dəqiqləşdiriləcək', '',
-    'Ad: ' + data.name.trim(), 'Telefon: ' + data.phone.trim(), 'Ünvan: ' + data.address.trim()
+    'Yekun: ' + priceText(total()),
+    'Sifariş üsulu: ' + (data.fulfillment === 'delivery' ? 'Çatdırılma' : 'Filialdan özüm götürəcəyəm'),
+    ...(data.fulfillment === 'delivery' ? ['Çatdırılma haqqı: dəqiqləşdiriləcək'] : []), '',
+    'Ad: ' + data.name.trim(), 'Telefon: ' + data.phone.trim(),
+    ...(data.fulfillment === 'delivery' ? ['Ünvan: ' + data.address.trim()] : [])
   ];
   if (data.note.trim()) message.push('Qeyd: ' + data.note.trim());
   window.open(whatsapp(message.join('\n')), '_blank', 'noopener,noreferrer');
