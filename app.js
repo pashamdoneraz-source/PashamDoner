@@ -112,7 +112,7 @@ function photo(product) {
   }
   const version = sheet === 'sets' && [1,6].includes(cell) ? 'v3' :
     ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
-  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6,7],extra:[7,8],pizza:[6,7],branded:[6]};
+  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6,7],extra:[7,8],pizza:[6,7],branded:[6],lahmacun:[6]};
   if (standaloneCells[sheet]?.includes(cell)) {
     return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
   }
