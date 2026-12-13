@@ -101,6 +101,12 @@ function photo(product) {
   if (product.category === 8 && product.item === 10) {
     return '<span class="art"><img class="external-drink" src="https://b7x9kq.arazmarket.az/storage/products/1000013493.png" alt="Fuse Tea şaftalı, 500 ml" loading="lazy" onerror="this.onerror=null;this.src=\'assets/menu-branded-v3.jpg\';this.classList.remove(\'external-drink\')"></span>';
   }
+  if (product.category === 6 && cell === 6) {
+    const meat = product.item === 9;
+    const image = meat ? 'menu-business-lunch-meat.jpg' : 'menu-business-lunch.jpg';
+    const label = meat ? 'Ət dönəri, mərci və ayran' : 'Toyuq dönəri, mərci və ayran';
+    return `<span class="art"><img class="single-product" src="assets/${image}" alt="${label}" loading="lazy"></span>`;
+  }
   const version = sheet === 'sets' && cell === 6 ? 'v3' :
     ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
   return `<span class="art" style="--scale:${size * 100}%;--x:${-(cell % size) * 100}%;--y:${-Math.floor(cell / size) * 100}%"><img src="assets/menu-${sheet}-${version}.jpg" alt="" loading="lazy"></span>`;

@@ -86,6 +86,7 @@ h1,h2{font-size:clamp(42px,5vw,64px);letter-spacing:-.02em;color:var(--dark);lin
 .art{display:block;position:relative;aspect-ratio:1;width:min(100%,226px);margin:0 auto 15px;overflow:hidden;background:white}
 .art img{display:block;position:absolute;max-width:none;width:var(--scale);height:auto;top:var(--y);left:var(--x);clip-path:inset(.1%);pointer-events:none}
 .art img.external-drink{position:relative;width:100%;height:100%;max-width:100%;top:auto;left:auto;object-fit:contain;clip-path:none}
+.art img.single-product{position:relative;width:100%;height:100%;max-width:100%;top:auto;left:auto;object-fit:contain;clip-path:none}
 .art:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px white}
 .about,.branches,.contact{padding:96px 0}
 .about{background:repeating-linear-gradient(135deg,transparent 0 58px,#fff2f2 59px,transparent 60px)}
