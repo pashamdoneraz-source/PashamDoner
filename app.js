@@ -66,7 +66,7 @@ const groups = menu.map(([title, key, rows], category) => {
       const p = products[item];
       p.variants = [['Toyuq dönər',item],['Ət dönər',products.length]];
       p.photoId = item;
-      const beef = {...p, item:products.length, photoId:item, variantOnly:true};
+      const beef = {...p, item:products.length, photoId:item === 1 ? 8 : item, variantOnly:true};
       products.push(beef);
       for (const [choice, food] of [[p,'toyuq'],[beef,'ət']]) {
         choice.description = choice.description.replace('dönər', food + ' dönər');
@@ -99,7 +99,10 @@ function photo(product) {
   }
   const size = 3;
   if (product.category === 8 && product.item === 10) {
-    return '<span class="art"><img class="external-drink" src="https://b7x9kq.arazmarket.az/storage/products/1000013493.png" alt="Fuse Tea şaftalı, 500 ml" loading="lazy" onerror="this.onerror=null;this.src=\'assets/menu-branded-v3.jpg\';this.classList.remove(\'external-drink\')"></span>';
+    return '<span class="art"><img class="single-product" src="assets/menu-branded-v3-cell8.jpg" alt="Fuse Tea şaftalı, 500 ml" loading="eager"></span>';
+  }
+  if (product.category === 6 && product.item === 8) {
+    return '<span class="art"><img class="single-product" src="assets/menu-sets-doyumlu-beef.jpg" alt="Ət dönərli doyumlu set" loading="eager"></span>';
   }
   if (product.category === 6 && cell === 6) {
     const meat = product.item === 9;
@@ -107,9 +110,9 @@ function photo(product) {
     const label = meat ? 'Ət dönəri, mərci və ayran' : 'Toyuq dönəri, mərci və ayran';
     return `<span class="art"><img class="single-product" src="assets/${image}" alt="${label}" loading="eager"></span>`;
   }
-  const version = sheet === 'sets' && cell === 6 ? 'v3' :
+  const version = sheet === 'sets' && [1,6].includes(cell) ? 'v3' :
     ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
-  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6],extra:[7,8],pizza:[6,7],branded:[6]};
+  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6,7],extra:[7,8],pizza:[6,7],branded:[6]};
   if (standaloneCells[sheet]?.includes(cell)) {
     return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
   }
