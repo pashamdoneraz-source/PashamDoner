@@ -91,7 +91,7 @@ const menu = [
    ['Coca-Cola Zero 330 ml (banka)',2.50],
    ['Pepsi 0,3 l',1],
    ['Pepsi 0,5 l',2],
-   ['Fanta 0,3 l',1],
+   ['Fanta 0,3 l',1,null,{unavailable:true}],
    ['Fanta 0,5 l',2],
    ['Fanta 330 ml (banka)',2.50],
    ['Sprite 0,3 l',1],
