@@ -40,20 +40,15 @@ $$('dialog').forEach(dialog => {
 // Keep the original category and item indices for saved baskets.
 const pizzaSizes = ['Kiçik (28 sm)','Böyük (32 sm)'];
 const groups = menu.map(([title, key, rows], category) => {
-  const options = rows.flatMap(([name, price]) => {
+  const options = rows.flatMap(([name, price, contents]) => {
     if (key === 'pizza') {
       return price.split(' / ').map((value, i) => [name.split(' · ')[0] + ' pizza — ' + pizzaSizes[i].toLocaleLowerCase('az'), Number(value)]);
     }
-    return [[name, price]];
+    return [[name, price, contents]];
   });
-  const products = options.map(([name, price], item) => {
-    let label = name, description = '';
-    if (key === 'sets') {
-      [label, description] = name.split(' — ');
-      if (item >= 6) label += item === 6 ? ' (dönər)' : ' (lahmacun)';
-    }
-    return {category, item, label, name, description, cents: Math.round(price * 100)};
-  });
+  const products = options.map(([name, price, contents], item) => ({
+    category, item, label:name, name, contents, cents:Math.round(price * 100)
+  }));
   // Variants share a card but retain distinct basket identifiers.
   if (key === 'pizza') {
     products.forEach((p, i) => {
@@ -75,10 +70,11 @@ const groups = menu.map(([title, key, rows], category) => {
       p.image = chickenImage;
       const beef = {...p, item:products.length, image:beefImage, variantOnly:true};
       products.push(beef);
-      for (const [choice, food] of [[p,'toyuq'],[beef,'ət']]) {
-        choice.description = choice.description.replace('dönər', food + ' dönər');
-        choice.name = choice.name.replace('dönər', food + ' dönər');
-        choice.label = choice.label.split(' (')[0] + ' (' + food + ' dönər)';
+      for (const [variant, id] of p.variants) {
+        const choice = products[id];
+        choice.contents = choice.contents.map(([count, food]) =>
+          [count, food === 'Dönər' ? variant : food]);
+        choice.label = choice.name + ' (' + variant.toLocaleLowerCase('az') + ')';
       }
     }
   }
@@ -305,10 +301,23 @@ function detail(card) {
 function showProduct(p) {
   $('.detail-art').innerHTML = photo(p);
   const pizza = p.category === 2;
-  $('#description-title').textContent = pizza ? 'Ölçü' : 'Təsvir';
+  $('#description-title').textContent = p.contents ? 'Setə daxildir' : pizza ? 'Ölçü' : 'Təsvir';
   $('#product-name').textContent = p.label;
   $('#product-price').textContent = $('#unit-price').textContent = priceText(p.cents);
   $('#product-group').textContent = groups[p.category].title;
+  const description = $('#description');
+  if (p.contents) {
+    const list = document.createElement('ul');
+    for (const [count, food] of p.contents) {
+      const row = document.createElement('li');
+      const quantity = document.createElement('b');
+      quantity.textContent = count + ' ×';
+      row.append(quantity, food);
+      list.append(row);
+    }
+    description.replaceChildren(list);
+    return;
+  }
   const food = ['toyuq','ət'][p.category];
   const descriptions = [
     'Dönər çörəyində ' + food + ' dönəri.', 'Nazik lavaşa bükülmüş ' + food + ' dönəri.',
@@ -318,7 +327,7 @@ function showProduct(p) {
     'Pide üzərində ' + food + ' dönəri.', 'Boşqabda təqdim olunan ' + food + ' dönəri.',
     'Plov üzərində ' + food + ' dönəri' + (p.category === 0 ? ', yanında pomidor, xiyar və kahı salatı.' : '.'), 'İsgəndər üsulu ilə hazırlanmış ' + food + ' dönəri.'
   ];
-  $('#description').textContent = pizza ? pizzaSizes[p.item % 2] : p.description || (food ? descriptions[p.item] : p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.');
+  description.textContent = pizza ? pizzaSizes[p.item % 2] : food ? descriptions[p.item] : p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.';
 }
 $('#grid').onclick = e => {
   const card = e.target.closest('.product');
@@ -404,8 +413,9 @@ form.onsubmit = event => {
     if (!field.reportValidity()) return;
   }
   const lines = cart.map(row => {
-    const {name,cents} = getProduct(row);
-    return `• ${name} — ${row.quantity} × ${priceText(cents)} = ${priceText(cents*row.quantity)}`;
+    const {name,cents,contents} = getProduct(row);
+    const items = contents ? ' — ' + contents.map(([count, food]) => count + ' × ' + food).join(', ') : '';
+    return `• ${name}${items} — ${row.quantity} × ${priceText(cents)} = ${priceText(cents*row.quantity)}`;
   });
   const message = [
     `Salam! ${branch.name} filialından sifariş vermək istəyirəm.`, '', ...lines, '',

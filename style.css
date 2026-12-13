@@ -148,6 +148,11 @@ dialog h2{font-size:30px;margin:5px 38px 20px 0}
 .info>div{border:1px solid var(--line);border-radius:28px;padding:24px;background:#fff}
 .info h3{color:#222936;margin-bottom:12px}
 .info p{display:flex;justify-content:space-between;gap:15px;margin-top:7px}
+#description{margin-top:7px}
+#description ul{padding:0;list-style:none}
+#description li{display:flex;align-items:baseline;gap:10px;padding:5px 0;font-weight:500}
+#description li+li{border-top:1px solid #f6e5e5}
+#description li b{flex:none;color:var(--dark);background:#fff1f1;border-radius:8px;min-width:38px;text-align:center;font-size:.92em}
 #items article,#total,.qty{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #items article{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;padding:14px 0;border-bottom:1px solid #eee;font-size:14px}
 #items .art{width:68px;height:68px;aspect-ratio:1;margin:0;border-radius:12px;background:#faf8f8}
