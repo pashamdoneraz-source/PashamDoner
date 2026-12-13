@@ -9,13 +9,13 @@
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="menu.js?v=7" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
 <div class="intro" aria-hidden="true">
-  <img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high">
+  <div class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high"></div>
 </div>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -23,6 +23,7 @@
   <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H3c-2 9 9 20 18 18v-5l-5-2-2 2q-4-2-6-6l2-2-2-5Z"/></symbol>
   <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></symbol>
 </svg>
 <header id="top">
   <div class="wrap topbar">
@@ -52,12 +53,17 @@
           <li><a href="#menu/sets">Setlər</a>Nahar və ailə üçün seçimlər</li>
         </ul>
       </div>
-      <a class="about-gallery" href="#menu/sets" aria-label="Kombo menyulara bax">
-        <span class="family"></span>
-        <span class="combo"></span>
-        <span class="kids"></span>
-        <img src="assets/menu-business-lunch.jpg" width="418" height="418" loading="lazy" alt="">
-      </a>
+      <div class="about-photos">
+        <a class="store" data-map target="_blank" rel="noopener" aria-label="Masazır filialına xəritədə bax">
+          <img src="assets/pasam-doner.jpg" width="518" height="640" loading="lazy" alt="Fasadında Azərbaycan bayrağı asılmış Paşam Dönər">
+        </a>
+        <a class="about-gallery" href="#menu/sets" aria-label="Kombo menyulara bax">
+          <span class="family"></span>
+          <span class="combo"></span>
+          <span class="kids"></span>
+          <img src="assets/menu-business-lunch.jpg" width="418" height="418" loading="lazy" alt="">
+        </a>
+      </div>
     </div>
   </section>
   <div class="wrap footer-links">

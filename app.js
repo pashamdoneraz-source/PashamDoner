@@ -1,5 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
+// Start at the header on entry, then let the category links work normally.
+history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+window.addEventListener('pageshow', () => window.scrollTo(0, 0));
 function playIntro() {
   const intro = $('.intro');
   const logo = intro.querySelector('img');
@@ -127,8 +131,6 @@ function renderMenu() {
     link.setAttribute('aria-current','location');
     nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
   }
-  // Preserve direct links to categories from the previous menu.
-  sections.find(section => section.id === location.hash.slice(1))?.scrollIntoView();
   followScroll();
   window.addEventListener('scroll', followScroll, {passive:true});
   window.addEventListener('resize', () => {
@@ -217,6 +219,12 @@ document.addEventListener('keydown', e => {
   options[(next+options.length)%options.length].focus({preventScroll:true});
 });
 
+function removeButton(label, hidden = false) {
+  return `<button type="button" class="remove-item" data-step="remove" aria-label="Sil — ${label}" ${hidden ? 'hidden' : ''}>
+    <svg aria-hidden="true"><use href="#trash"/></svg>Sil
+  </button>`;
+}
+
 function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
@@ -228,6 +236,7 @@ function productCards(group) {
         <button data-step="-1" aria-label="${title} sayını azalt" disabled>−</button>
         <b aria-live="polite">0</b>
         <button data-step="1" aria-label="${title} sayını artır">+</button>
+        ${removeButton(p.label, true)}
       </div>
     </article>`;
   }).join('');
@@ -259,7 +268,10 @@ function syncCard(card) {
   const quantity = cart.find(row => getProduct(row) === product)?.quantity ?? 0;
   const stepper = card.querySelector('.stepper');
   const value = stepper.querySelector('b');
+  const remove = stepper.querySelector('.remove-item');
+  if (quantity) remove.setAttribute('aria-label', 'Sil — ' + product.label);
   if (value.textContent === String(quantity)) return;
+  remove.hidden = !quantity;
   stepper.querySelector('[data-step="-1"]').disabled = quantity === 0;
   value.textContent = quantity;
 }
@@ -317,8 +329,8 @@ $('#grid').onclick = e => {
   if (e.target.closest('.open')) return detail(card);
   const step = e.target.closest('[data-step]');
   if (!step) return;
-  changeQuantity(p, Number(step.dataset.step));
-  if (e.detail === 0 && step.disabled) card.querySelector('[data-step="1"]').focus({preventScroll:true});
+  changeQuantity(p, step.dataset.step);
+  if (e.detail === 0 && (step.disabled || step.hidden)) card.querySelector('[data-step="1"]').focus({preventScroll:true});
 };
 const basketKey = 'pasham-cart-v3';
 function loadBasket() {
@@ -339,10 +351,11 @@ const saved = loadBasket();
 let cart = Array.isArray(saved) ? saved.filter(row => row && Number.isInteger(row.category) &&
   Number.isInteger(row.item) && getProduct(row) && Number.isSafeInteger(row.quantity) && row.quantity>0) : [];
 const total = () => cart.reduce((sum,row) => sum + getProduct(row).cents * row.quantity, 0);
-function changeQuantity(product, delta) {
+function changeQuantity(product, step) {
+  const delta = Number(step);
   const row = cart.find(r => getProduct(r) === product);
   if (row) {
-    row.quantity += delta;
+    row.quantity = step === 'remove' ? 0 : row.quantity + delta;
     if (row.quantity <= 0) cart.splice(cart.indexOf(row),1);
   } else if (delta > 0) {
     cart.push({category:product.category,item:product.item,quantity:delta});
@@ -355,21 +368,33 @@ function updateCart() {
   $('.floating').hidden = !cart.length;
   $('#count').textContent = cart.reduce((sum,r) => sum+r.quantity,0);
   $('#subtotal').textContent = $('#total strong').textContent = priceText(total());
-  $('#grid .product').forEach(syncCard);
+  $$('#grid .product').forEach(syncCard);
   $('#checkout').hidden = !cart.length;
   $('#items').innerHTML = cart.map((row, index) => {
     const product = getProduct(row);
     const {label,cents} = product;
     return `<article><div class="item-copy"><b>${label}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
       <strong>${priceText(cents*row.quantity)}</strong>
-      <div class="qty" data-index="${index}"><button data-change="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}<button data-change="1" aria-label="${label} sayını artır">+</button></div></article>`;
+      <div class="qty" data-index="${index}">
+        ${removeButton(label)}
+        <button data-step="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}
+        <button data-step="1" aria-label="${label} sayını artır">+</button>
+      </div></article>`;
   }).join('') || '<p>Səbətiniz boşdur. <a href="#top">Menyuya bax →</a></p>';
 }
 $('#items').onclick = e => {
   if (e.target.matches('a')) $('#basket').close();
-  if (!e.target.dataset.change) return;
-  const i = Number(e.target.parentElement.dataset.index);
-  changeQuantity(getProduct(cart[i]), Number(e.target.dataset.change));
+  const button = e.target.closest('[data-step]');
+  if (!button) return;
+  const i = Number(button.closest('.qty').dataset.index);
+  const row = cart[i];
+  changeQuantity(getProduct(row), button.dataset.step);
+  if (e.detail === 0) {
+    const index = Math.min(i, cart.length - 1);
+    const step = row === cart[i] ? button.dataset.step : '1';
+    const next = cart.length ? $(`#items [data-index="${index}"] [data-step="${step}"]`) : $('#items a');
+    next.focus({preventScroll:true});
+  }
 };
 $('.floating').onclick = () => { $('#basket').showModal(); $('#basket').scrollTop = 0; };
 const form = $('#checkout');
