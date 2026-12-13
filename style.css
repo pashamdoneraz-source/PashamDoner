@@ -59,6 +59,9 @@ h2{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.02em;color:var(--dark);line
 .open{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:44px;text-align:left}
 .product h3{font-size:17px;line-height:1.3;font-weight:700;overflow-wrap:anywhere;max-width:100%}
 .product strong{font-size:15px;font-weight:700;line-height:1.3;color:var(--dark)}
+.weight{white-space:nowrap;font-size:.9em;font-weight:600}
+.ingredients{font-size:14px;line-height:1.45;font-weight:500;color:#c33308;text-wrap:pretty}
+.with-ingredients>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 .stepper{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;font-size:16px}
 .stepper b{min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .stepper button:not(.remove-item){display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:var(--brand);border:2px solid var(--brand);color:white;font-size:24px;font-weight:600;line-height:1}
@@ -209,6 +212,12 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
  .product{grid-template-columns:minmax(0,1fr) auto}
  .product .variant{grid-column:1;grid-row:2;width:min(100%,164px);margin-top:6px}
  .product .stepper{grid-column:2;grid-row:1 / span 2}
+ .with-ingredients{row-gap:8px;padding-block:12px}
+ .with-ingredients .open{grid-column:1/-1;gap:5px}
+ .ingredients{font-size:13px}
+ .with-ingredients>strong{font-size:16px}
+ .with-ingredients .stepper{grid-row:2;display:flex;justify-self:end}
+ .with-ingredients .remove-item{order:-1;margin:0 6px 0 0}
 }
 @media(max-width:485px){
  .topbar h1 img{width:clamp(100px,31vw,148px)}

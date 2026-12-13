@@ -53,14 +53,16 @@ $$('dialog').forEach(dialog => {
 
 const pizzaSizes = ['Kiçik (28 sm)','Böyük (32 sm)'];
 const groups = menu.map(([title, key, rows], category) => {
-  const options = rows.flatMap(([name, price, contents]) => {
+  const options = rows.flatMap(([name, price, details]) => {
     if (key === 'pizza') {
       return price.split(' / ').map((value, i) => [name.split(' · ')[0] + ' pizza — ' + pizzaSizes[i].toLocaleLowerCase('az'), Number(value)]);
     }
-    return [[name, price, contents]];
+    return [[name, price, details]];
   });
-  const products = options.map(([name, price, contents], item) => ({
-    category, item, label:name, name, contents, cents:Math.round(price * 100)
+  const products = options.map(([name, price, details], item) => ({
+    category, item, label:name, name, cents:Math.round(price * 100),
+    contents:Array.isArray(details) ? details : null,
+    ingredients:typeof details === 'string' ? details : ''
   }));
   // Variants share a card but retain distinct basket identifiers.
   if (key === 'pizza') {
@@ -222,8 +224,12 @@ function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
     return `
-    <article class="product" data-category="${p.category}" data-item="${p.item}">
-      <button class="open" aria-haspopup="dialog"><h3>${title}</h3><strong>${priceText(p.cents)}</strong></button>
+    <article class="product${p.ingredients ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
+      <button class="open" aria-haspopup="dialog">
+        <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
+        ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : `<strong>${priceText(p.cents)}</strong>`}
+      </button>
+      ${p.ingredients ? `<strong>${priceText(p.cents)}</strong>` : ''}
       ${variantPicker(p,title)}
       <div class="stepper">
         <button data-step="-1" aria-label="${title} sayını azalt" disabled>−</button>
@@ -287,7 +293,7 @@ function detail(card) {
 }
 function showProduct(p) {
   const pizza = p.category === 2;
-  $('#description-title').textContent = p.contents ? 'Setə daxildir' : pizza ? 'Ölçü' : 'Təsvir';
+  $('#description-title').textContent = p.contents ? 'Setə daxildir' : p.ingredients ? 'Tərkibi' : pizza ? 'Ölçü' : 'Təsvir';
   $('#product-name').textContent = p.label;
   $('#product-price').textContent = $('#unit-price').textContent = priceText(p.cents);
   $('#product-group').textContent = groups[p.category].title;
@@ -304,16 +310,7 @@ function showProduct(p) {
     description.replaceChildren(list);
     return;
   }
-  const food = ['toyuq','ət'][p.category];
-  const descriptions = [
-    'Dönər çörəyində ' + food + ' dönəri.', 'Nazik lavaşa bükülmüş ' + food + ' dönəri.',
-    'Yanları bağlı dairəvi çörəyin ucunda ' + food + ' əti, kahı, pomidor və xiyar salatı.', 'Şaurma üsulu ilə hazırlanmış ' + food + ' dönəri.',
-    'Paşam üsulu ilə lavaşda ' + food + ' dönəri.', 'Yumru tombik çörəyində ' + food + ' dönəri.',
-    'Lahmacun içində ' + food + ' dönəri.', 'Tam qapalı çörəkdə sobada bişirilmiş ' + food + ' dönəri.',
-    'Pide üzərində ' + food + ' dönəri.', 'Boşqabda təqdim olunan ' + food + ' dönəri.',
-    'Plov üzərində ' + food + ' dönəri' + (p.category === 0 ? ', yanında pomidor, xiyar və kahı salatı.' : '.'), 'İsgəndər üsulu ilə hazırlanmış ' + food + ' dönəri.'
-  ];
-  description.textContent = pizza ? pizzaSizes[p.item % 2] : food ? descriptions[p.item] : p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.';
+  description.textContent = p.ingredients || (pizza ? pizzaSizes[p.item % 2] : p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.');
 }
 $('#grid').onclick = e => {
   const card = e.target.closest('.product');
