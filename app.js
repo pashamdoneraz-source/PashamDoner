@@ -61,12 +61,19 @@ const groups = menu.map(([title, key, rows], category) => {
       else p.variants = [[pizzaSizes[0],i],[pizzaSizes[1],i+1]];
     });
   }
+  if (key === 'burger') {
+    products[6].image = 'menu-burger-chicken-glass.jpg';
+    products[7].image = 'menu-burger-beef-glass.jpg';
+  }
   if (key === 'sets') {
-    for (const item of [1,6]) {
+    for (const [item, chickenImage, beefImage] of [
+      [1, 'menu-doyumlu-chicken-glass.jpg', 'menu-doyumlu-beef-glass.jpg'],
+      [6, 'menu-business-lunch.jpg', 'menu-business-lunch-meat.jpg']
+    ]) {
       const p = products[item];
       p.variants = [['Toyuq dönər',item],['Ət dönər',products.length]];
-      p.photoId = item;
-      const beef = {...p, item:products.length, photoId:item === 1 ? 8 : item, variantOnly:true};
+      p.image = chickenImage;
+      const beef = {...p, item:products.length, image:beefImage, variantOnly:true};
       products.push(beef);
       for (const [choice, food] of [[p,'toyuq'],[beef,'ət']]) {
         choice.description = choice.description.replace('dönər', food + ' dönər');
@@ -80,11 +87,13 @@ const groups = menu.map(([title, key, rows], category) => {
 const ordered = [6,0,1,4,2,3,5,7,8].map(i => groups[i]);
 const getProduct = row => groups[row.category]?.products[row.item];
 function photo(product) {
+  if (product.image) {
+    return `<span class="art"><img class="single-product" src="assets/${product.image}" alt="${product.label}" loading="eager"></span>`;
+  }
   let sheet = groups[product.category].key;
-  let cell = product.category === 6 ? (product.photoId ?? product.item) : product.item;
+  let cell = product.item;
   if (product.category === 0 && [2,7].includes(product.item)) cell = product.item === 2 ? 0 : 7;
   if (product.category === 1 && product.item === 2) cell = 0;
-  if (product.category === 6) sheet = 'sets';
   if (sheet === 'pizza') cell = Math.floor(cell / 2);
   if (['chicken','meat'].includes(sheet) && cell >= 9) {
     cell = cell - 9 + product.category * 3;
@@ -101,18 +110,8 @@ function photo(product) {
   if (product.category === 8 && product.item === 10) {
     return '<span class="art"><img class="single-product" src="assets/menu-branded-v3-cell8.jpg" alt="Fuse Tea şaftalı, 500 ml" loading="eager"></span>';
   }
-  if (product.category === 6 && product.item === 8) {
-    return '<span class="art"><img class="single-product" src="assets/menu-sets-doyumlu-beef.jpg" alt="Ət dönərli doyumlu set" loading="eager"></span>';
-  }
-  if (product.category === 6 && cell === 6) {
-    const meat = product.item === 9;
-    const image = meat ? 'menu-business-lunch-meat.jpg' : 'menu-business-lunch.jpg';
-    const label = meat ? 'Ət dönəri, mərci və ayran' : 'Toyuq dönəri, mərci və ayran';
-    return `<span class="art"><img class="single-product" src="assets/${image}" alt="${label}" loading="eager"></span>`;
-  }
-  const version = sheet === 'sets' && [1,6].includes(cell) ? 'v3' :
-    ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
-  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],burger:[6,7],extra:[7,8],pizza:[6,7],branded:[6],lahmacun:[6]};
+  const version = ['pizza','soup','pide','drinks','sets'].includes(sheet) ? 'grid' : 'v3';
+  const standaloneCells = {chicken:[4,5,6,7],meat:[6,7],extra:[7,8],pizza:[6,7],branded:[6],lahmacun:[6]};
   if (standaloneCells[sheet]?.includes(cell)) {
     return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
   }
@@ -187,10 +186,6 @@ function setPicker(picker, value) {
   selected.setAttribute('aria-selected','true');
   picker.querySelector('.choice span').textContent = selected.textContent.trim();
 }
-document.addEventListener('variantchange',event=>{
-  const card=event.target.closest('.product');
-  if(card) chooseVariant(card,event.detail);
-});
 document.addEventListener('click', e => {
   const picker = e.target.closest('.variant');
   if (!picker) return;
