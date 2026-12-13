@@ -12,23 +12,13 @@ function save(key, value) {
 function showLocation({name, phone, address}) {
   $$('[data-city]').forEach(node => node.textContent = name);
   $$('[data-address]').forEach(node => node.textContent = address);
-  $$('[data-phone]').forEach(node => node.textContent = phone);
-  $('#number').textContent = phone;
-  $$('[data-phone], #contact-phone').forEach(node => node.href = 'tel:' + phone.replaceAll(' ', ''));
+  $('[data-phone] span').textContent = phone;
+  $('[data-phone]').href = 'tel:' + phone.replaceAll(' ', '');
   $$('[data-chat]').forEach(node => node.href = whatsapp(`Salam! ${name} filialından sifariş vermək istəyirəm.`));
   const search = encodeURIComponent('Paşam Dönər, ' + address);
   $$('[data-map]').forEach(node => node.href = 'https://www.google.com/maps/search/?api=1&query=' + search);
-  $('.map iframe').title = name + ' filialı — Google Maps';
-  $('.map iframe').src = 'https://maps.google.com/maps?q=' + search + '&z=15&output=embed';
 }
 showLocation(branch);
-function toggleNav(open) {
-  $('#mobile').hidden = !open;
-  $('.toggle').setAttribute('aria-expanded', open);
-  $('.toggle').setAttribute('aria-label', open ? 'Menyunu bağla' : 'Menyunu aç');
-}
-$('.toggle').onclick = () => toggleNav($('#mobile').hidden);
-$('#mobile').onclick = () => toggleNav(false);
 $$('dialog').forEach(dialog => {
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.onclick = event => {
@@ -99,10 +89,9 @@ function photo(product) {
   } else if (sheet === 'burger' && cell >= 8) {
     sheet = 'extra'; cell -= 1;
   } else if (sheet === 'drinks' && cell >= 2) {
-  sheet = 'branded';
+    sheet = 'branded';
     cell -= 2;
   }
-  const size = 3;
   if (product.category === 8 && product.item === 10) {
     return '<span class="art"><img class="single-product" src="assets/menu-branded-v3-cell8.jpg" alt="Fuse Tea şaftalı, 500 ml" loading="eager"></span>';
   }
@@ -111,12 +100,14 @@ function photo(product) {
   if (standaloneCells[sheet]?.includes(cell)) {
     return `<span class="art"><img class="single-product" src="assets/menu-${sheet}-${version}-cell${cell}.jpg" alt="" loading="eager"></span>`;
   }
-  return `<span class="art" style="--scale:${size * 100}%;--x:${-(cell % size) * 100}%;--y:${-Math.floor(cell / size) * 100}%"><img src="assets/menu-${sheet}-${version}.jpg" alt="" loading="lazy"></span>`;
+  // The menu sheets have three rows and columns. Position the background
+  // inside the visible square so mobile browsers never defer an offset image.
+  const x = (cell % 3) * 50;
+  const y = Math.floor(cell / 3) * 50;
+  return `<span class="art" style="background-image:url('assets/menu-${sheet}-${version}.jpg');background-position:${x}% ${y}%"></span>`;
 }
-$('#gallery').innerHTML = [0,2,5,6].map(id => `<a href="#menu/sets" aria-label="${groups[6].products[id].label}">${photo(groups[6].products[id])}</a>`).join('');
 
 const icons = {
-  all:'M4 43h56M8 39h47M9 34a23 23 0 0 1 46 0ZM32 11V6m-4 0h8M7 49h25l6 5h15l5-5M16 26q3-6 9-8',
   sets:'M3 37q2-12 15-12t15 12ZM3 42q3-3 7 0t8 0 8 0 7 0M4 47h28l-3 6H7ZM37 29l2 21h17l3-21ZM39 29l-4-15 5-1 3 15 1-20h5v19l5-17 5 2-5 17M11 23l-1-9h20l-1 12M8 14h24M20 14l2-8h7',
   chicken:'M5 34Q2 22 16 19l28-7q13-3 15 10L5 37ZM6 42l7 2 6-5 9 1 5-5 8 2 6-5 10-1M7 49l50-13q2 8-10 11l-28 7Q9 56 7 49ZM20 20l7 6m4-9 7 6m4-9 7 6',
   meat:'M11 14l39 37M13 7l42 41M10 20l32 36M17 25l-6 5 23 25 8 1M43 36Q60 21 55 13q-2-4-6-3Q45 3 39 9q-8-4-11 3l-6 3M32 18l5-3 4 4 6-3m-7 9 7-3',
@@ -127,20 +118,39 @@ const icons = {
   soup:'M5 30q27 9 54 0-4 21-27 21T5 30ZM5 30q3-9 45-5l9 5M20 54h24M18 20q5-4 0-8l1-5m12 12q5-4 0-8l1-5m11 14q5-4 0-8l1-5',
   drinks:'M13 22h38l-5 35H18ZM10 17h44v5H10ZM32 17l4-10 11-3M17 32h31M28 38l9 2-2 8-9-2Z'
 };
-const allGroup = {title:'Bütün məhsullar', key:'all', products:ordered.flatMap(g => g.products)};
-function switcher(group) {
+function renderMenu() {
   const nav = $('#categories');
-  nav.innerHTML = [allGroup,...ordered].map(g =>
-    `<a href="#menu/${g.key}" ${g===group?'aria-current="page"':''}><i><svg viewBox="0 0 64 64"><path d="${icons[g.key]}"/></svg></i>${g.title}</a>`).join('');
-  const current = nav.querySelector('[aria-current]');
-  nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.offsetWidth)/2;
-}
+  nav.innerHTML = ordered.map(({key,title}) =>
+    `<a href="#menu/${key}"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="${icons[key]}"/></svg>${title}</a>`).join('');
+  $('#grid').innerHTML = ordered.map(group => `
+    <section id="menu/${group.key}" aria-labelledby="heading-${group.key}">
+      <h2 id="heading-${group.key}">${group.title}</h2>
+      <div class="products">${productCards(group)}</div>
+    </section>`).join('');
 
-function categoryCards() {
-  return ordered.map(({key,title}) => {
-    const file = ({meat:'beef',sets:'set'})[key] || key;
-    return `<a class="category" href="#menu/${key}" aria-label="${title} menyusuna bax"><img src="assets/food-${file}-v2.jpg" alt="" loading="lazy"><h3>${title}</h3></a>`;
-  }).join('');
+  const sections = [...$$('#grid section')];
+  const links = [...nav.children];
+  let active;
+  function followScroll() {
+    const edge = nav.offsetHeight + 20;
+    const index = sections.reduce((current, section, i) =>
+      section.getBoundingClientRect().top <= edge ? i : current, 0);
+    const link = links[index];
+    if (link === active) return;
+    active?.removeAttribute('aria-current');
+    active = link;
+    link.setAttribute('aria-current','location');
+    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+  }
+  // Preserve direct links to categories from the previous menu.
+  sections.find(section => section.id === location.hash.slice(1))?.scrollIntoView();
+  followScroll();
+  window.addEventListener('scroll', followScroll, {passive:true});
+  window.addEventListener('resize', () => {
+    active?.removeAttribute('aria-current');
+    active = null;
+    followScroll();
+  });
 }
 
 function variantPicker(p, title, selected = p.item, scope = 'card') {
@@ -171,8 +181,10 @@ function openPicker(picker) {
   list.hidden = false;
   const bounds = trigger.getBoundingClientRect();
   const dialog = picker.closest('dialog')?.getBoundingClientRect();
-  const below = (dialog?.bottom ?? innerHeight) - bounds.bottom;
-  picker.classList.toggle('above', below < list.offsetHeight + 10 && bounds.top - (dialog?.top ?? 0) > below);
+  const footer = $('.floating');
+  const bottom = dialog?.bottom ?? (footer.hidden ? innerHeight : footer.getBoundingClientRect().top);
+  const below = bottom - bounds.bottom;
+  picker.classList.toggle('above', below < list.offsetHeight + 10 && bounds.top - (dialog?.top ?? $('#categories').offsetHeight) > below);
   trigger.setAttribute('aria-expanded', 'true');
   list.querySelector('[aria-selected=true]').focus({preventScroll:true});
 }
@@ -227,7 +239,12 @@ function productCards(group) {
     <article class="product" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">${photo(p)}<h3>${title}</h3><strong>${priceText(p.cents)}</strong></button>
       ${variantPicker(p,title)}
-      <button class="pill add">Səbətə əlavə et</button>
+      <button class="pill add" aria-label="${title} — Səbətə əlavə et">Səbətə əlavə et</button>
+      <div class="stepper" hidden>
+        <button data-step="-1" aria-label="${title} sayını azalt">−</button>
+        <b aria-live="polite"></b>
+        <button data-step="1" aria-label="${title} sayını artır">+</button>
+      </div>
     </article>`;
   }).join('');
 }
@@ -243,43 +260,27 @@ function chooseVariant(card, value) {
   const price = card.querySelector('strong');
   const product = getProduct(card.dataset);
   const image = card.querySelector('.art');
-  if (image && [0,1].includes(product.category) && (product.category === 1 ? product.item === 2 : [2,7].includes(product.item))) {
-    const visual = photo(product);
-    image.outerHTML = visual;
-  }
   if (product.category === 6 && image) image.outerHTML = photo(product);
   if (price.textContent !== priceText(product.cents)) {
     price.textContent = priceText(product.cents);
     highlightChange(price);
   }
-  card.querySelector('.add').textContent = 'Səbətə əlavə et';
+  syncCard(card);
   return product;
 }
 $('#grid').addEventListener('variantchange', event => {
   chooseVariant(event.target.closest('.product'),event.detail);
 });
 
-function route() {
-  const [page,key] = location.hash.slice(1).split('/');
-  const isMenu = page === 'menu';
-  const group = isMenu && [allGroup,...groups].find(g => g.key === key);
-  const title = group ? group.title : 'Menyu';
-  $$('dialog[open]').forEach(dialog => dialog.close());
-  toggleNav(false);
-  document.body.classList.toggle('menu-page', isMenu);
-  $$('.home').forEach(element => element.hidden = isMenu);
-  $('#page-heading').hidden = !isMenu;
-  $('#page-heading h1').textContent = title;
-  $('#crumbs').innerHTML = '<a href="#top">Ana səhifə</a><b>/</b>' +
-    (group ? `<a href="#menu">Menyu</a><b>/</b><span>${title}</span>` : 'Menyu');
-  document.title = isMenu ? title + ' | Paşam Dönər' : 'Paşam Dönər | Dönərin əsl ləzzəti';
-  $('#categories').hidden = !group;
-  $('#all').hidden = Boolean(group);
-  if (group) switcher(group);
-  $('#grid').innerHTML = group ? productCards(group) : categoryCards();
-  if (['haqqimizda','filiallar','elaqe'].includes(page)) {
-    document.getElementById(page).scrollIntoView();
-  } else window.scrollTo(0,0);
+function syncCard(card) {
+  const product = getProduct(card.dataset);
+  const quantity = cart.find(row => getProduct(row) === product)?.quantity ?? 0;
+  const stepper = card.querySelector('.stepper');
+  const value = stepper.querySelector('b');
+  if (value.textContent === String(quantity)) return;
+  card.querySelector('.add').hidden = quantity > 0;
+  stepper.hidden = quantity === 0;
+  value.textContent = quantity;
 }
 
 $('#detail-options').addEventListener('variantchange', event => event.currentTarget.onvariant(event.detail));
@@ -294,7 +295,7 @@ function detail(card) {
     showProduct(chooseVariant(card, value));
   };
   showProduct(p);
-  $('#buy').onclick = () => { add(getProduct(card.dataset)); dialog.close(); };
+  $('#buy').onclick = () => { changeQuantity(getProduct(card.dataset), 1); dialog.close(); };
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -333,13 +334,13 @@ $('#grid').onclick = e => {
   const card = e.target.closest('.product');
   if (!card) return;
   const p = getProduct(card.dataset);
-  if (e.target.closest('.open')) detail(card);
-  const button = e.target.closest('.add');
-  if (button) {
-    add(p);
-    button.textContent = 'Əlavə edildi ✓';
-    clearTimeout(button.timer);
-    button.timer = setTimeout(() => button.textContent = 'Səbətə əlavə et', 1200);
+  if (e.target.closest('.open')) return detail(card);
+  const step = e.target.closest('[data-step]');
+  if (step || e.target.closest('.add')) {
+    const keyboard = e.detail === 0;
+    changeQuantity(p, step ? Number(step.dataset.step) : 1);
+    if (keyboard && !step) card.querySelector('[data-step="1"]').focus({preventScroll:true});
+    if (keyboard && step && !card.querySelector('.add').hidden) card.querySelector('.add').focus({preventScroll:true});
   }
 };
 // Keep old drink IDs from being mistaken for different products after removals.
@@ -355,10 +356,14 @@ const saved = loadBasket();
 let cart = Array.isArray(saved) ? saved.filter(row => row && Number.isInteger(row.category) &&
   Number.isInteger(row.item) && getProduct(row) && Number.isSafeInteger(row.quantity) && row.quantity>0) : [];
 const total = () => cart.reduce((sum,row) => sum + getProduct(row).cents * row.quantity, 0);
-function add({category,item}) {
-  const row = cart.find(r => r.category === category && r.item === item);
-  if (row) row.quantity++;
-  else cart.push({category,item,quantity:1});
+function changeQuantity(product, delta) {
+  const row = cart.find(r => getProduct(r) === product);
+  if (row) {
+    row.quantity += delta;
+    if (row.quantity <= 0) cart.splice(cart.indexOf(row),1);
+  } else if (delta > 0) {
+    cart.push({category:product.category,item:product.item,quantity:delta});
+  }
   updateCart();
   highlightChange($('#count'));
 }
@@ -366,7 +371,8 @@ function updateCart() {
   save('pasham-cart-v2', cart);
   $('.floating').hidden = !cart.length;
   $('#count').textContent = cart.reduce((sum,r) => sum+r.quantity,0);
-  $('#total strong').textContent = priceText(total());
+  $('#subtotal').textContent = $('#total strong').textContent = priceText(total());
+  $('#grid .product').forEach(syncCard);
   $('#checkout').hidden = !cart.length;
   $('#items').innerHTML = cart.map((row, index) => {
     const product = getProduct(row);
@@ -374,15 +380,13 @@ function updateCart() {
     return `<article>${photo(product)}<div class="item-copy"><b>${label}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
       <strong>${priceText(cents*row.quantity)}</strong>
       <div class="qty" data-index="${index}"><button data-change="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}<button data-change="1" aria-label="${label} sayını artır">+</button></div></article>`;
-  }).join('') || '<p>Səbətiniz boşdur. <a href="#menu">Menyuya bax →</a></p>';
+  }).join('') || '<p>Səbətiniz boşdur. <a href="#top">Menyuya bax →</a></p>';
 }
 $('#items').onclick = e => {
   if (e.target.matches('a')) $('#basket').close();
   if (!e.target.dataset.change) return;
   const i = Number(e.target.parentElement.dataset.index);
-  cart[i].quantity += Number(e.target.dataset.change);
-  if (cart[i].quantity === 0) cart.splice(i,1);
-  updateCart();
+  changeQuantity(getProduct(cart[i]), Number(e.target.dataset.change));
 };
 $('.floating').onclick = () => { $('#basket').showModal(); $('#basket').scrollTop = 0; };
 const form = $('#checkout');
@@ -393,10 +397,9 @@ function updateFulfillment() {
   const isDelivery = method === 'delivery';
   deliveryAddress.required = isDelivery;
   deliveryAddressLabel.hidden = !isDelivery;
-  $('#fulfillment-note').textContent = isDelivery
-    ? 'Çatdırılma haqqı WhatsApp-da dəqiqləşdiriləcək.'
-    : method === 'pickup' ? 'Sifarişi filialdan özünüz götürəcəksiniz.' : 'Sifariş üçün götürmə üsulunu seçin.';
+  if (!isDelivery) deliveryAddress.setCustomValidity('');
 }
+updateFulfillment();
 form.addEventListener('change', event => {
   if (event.target.name === 'fulfillment') updateFulfillment();
 });
@@ -421,15 +424,14 @@ form.onsubmit = event => {
     `Salam! ${branch.name} filialından sifariş vermək istəyirəm.`, '', ...lines, '',
     'Yekun: ' + priceText(total()),
     'Sifariş üsulu: ' + (data.fulfillment === 'delivery' ? 'Çatdırılma' : 'Filialdan özüm götürəcəyəm'),
-    ...(data.fulfillment === 'delivery' ? ['Çatdırılma haqqı: dəqiqləşdiriləcək'] : []), '',
+    '',
     'Ad: ' + data.name.trim(), 'Telefon: ' + data.phone.trim(),
     ...(data.fulfillment === 'delivery' ? ['Ünvan: ' + data.address.trim()] : [])
   ];
   if (data.note.trim()) message.push('Qeyd: ' + data.note.trim());
   window.open(whatsapp(message.join('\n')), '_blank', 'noopener,noreferrer');
 };
-window.addEventListener('hashchange', route);
-route();
+renderMenu();
 updateCart();
 
 
