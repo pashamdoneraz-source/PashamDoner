@@ -40,12 +40,12 @@ const menu = [
  ]],
  ['Pizzalar','pizza',[['Marqarita · kiçik / böyük','8.00 / 11.00'],['Sosisli · kiçik / böyük','8.00 / 11.00'],['Kolbasalı · kiçik / böyük','8.00 / 11.00'],['Göbələkli · kiçik / böyük','8.00 / 11.00'],['Peperoni · kiçik / böyük','8.00 / 12.00'],['Sucuqlu · kiçik / böyük','9.00 / 12.00'],['Toyuqlu · kiçik / böyük','9.00 / 13.00'],['Ətli · kiçik / böyük','10.00 / 14.00'],['Qarışıq · kiçik / böyük','10.00 / 14.00'],['Paşam · kiçik / böyük','11.00 / 15.00']]],
  ['Pidelər','pide',[
-   ['Pide Pendirli 260 qr',5.00,'Sadə xəmir üzərində pendir'],
-   ['Pide Toyuqlu 290 qr',5.50,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
+   ['Pide Pendirli 260 qr',6.00,'Sadə xəmir üzərində pendir'],
+   ['Pide Toyuqlu 290 qr',6.00,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
    ['Pide Qiyməli 230 qr',6.00,'Sadə xəmir üzərində qiymə 100 qr'],
-   ['Pide Sucuklu 280 qr',6.50,'Sadə xəmir üzərində sucuk, pendir'],
-   ['Pide Paşam 380 qr',3.00,'Sadə xəmir üzərində kolbasa, sosis, bibər, pomidor, göbələk, zeytun, pendir'],
-   ['Pide Qapalı 340 qr',6.00,'Sadə xəmir üzərində pomidor, bibər, ət 40 qr, pendir']
+   ['Pide Sucuklu 280 qr',8.00,'Sadə xəmir üzərində sucuk, pendir'],
+   ['Pide Paşam 380 qr',8.00,'Sadə xəmir üzərində kolbasa, sosis, bibər, pomidor, göbələk, zeytun, pendir'],
+   ['Pide Qapalı 340 qr',9.00,'Sadə xəmir üzərində pomidor, bibər, ət 40 qr, pendir']
  ]],
  ['Burgerlər','burger',[
    ['Burger Toyuq 230 qr',5.00,'Çörək, toyuq əti 90 qr, kahı, sous, turşu xiyar, pomidor'],
@@ -54,7 +54,7 @@ const menu = [
    ['Çizburger Ət 230 qr',6.50,'Çörək, ət 90 qr, pendir, kahı, sous, turşu xiyar, pomidor'],
    ['Burger Toyuq 2X 320 qr',6.00,'Çörək, toyuq əti 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
    ['Burger Ət 2X 320 qr',6.50,'Çörək, ət 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
-   ['Kartof Fri 160 qr',3.20],
+   ['Kartof Fri 160 qr',3.00],
    ['Naqget (5 ədəd)',6.00],
    burgerSet('Burger Toyuq',7.00),
    burgerSet('Burger Ət',8.00),
@@ -65,8 +65,8 @@ const menu = [
  ]],
  ['Lahmacun və tantuni','lahmacun',[
    ['Lahmacun Sadə 150 qr',2.60,'Sadə xəmir üzərində qiymə 80 qr'],
-   ['Lahmacun Pendirli 210 qr',3.30,'Sadə xəmir üzərində qiymə 80 qr, pendir'],
-   ['Lahmacun Qozlu 170 qr',3.50,'Sadə xəmir üzərində qiymə 80 qr, qoz'],
+   ['Lahmacun Pendirli 210 qr',3.50,'Sadə xəmir üzərində qiymə 80 qr, pendir'],
+   ['Lahmacun Qozlu 170 qr',3.30,'Sadə xəmir üzərində qiymə 80 qr, qoz'],
    ['Lahmacun Qarışıq 230 qr',3.50,'Sadə xəmir üzərində qiymə 80 qr, pendir, qoz'],
    ['Klab Sendviç',8],['Çörək Tantuni',5],['Lavaş Tantuni',5],['Porsiyon Tantuni',9]
  ]],
