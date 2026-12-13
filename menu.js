@@ -24,7 +24,7 @@ const menu = [
    ['Ət Dönər Şaurma 270 qr',4.30,'Çörək/lavaş arasında ət dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Ət Dönər Tombik 320 qr',5.50,'Çörək arasında ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Ət Dönər Paşam Lavaş 340 qr',9.00,'Xəmir arasında ət dönər 120 qr, kahı, xiyar, pomidor, pendir, fri'],
-   ['Ət Dönər Ərəb 260 qr',6.00,'Xüsusi lavaş arasında ət 90 qr, xüsusi sous, fri, göy soğan, pomidor',{isNew:true}],
+   ['Ət Dönər Ərəb Şaurma 260 qr',6.00,'Xüsusi lavaş arasında ət 90 qr, xüsusi sous, fri, göy soğan, pomidor',{isNew:true}],
    ['Ət Dönər Limuzin 550 qr',7.30,'Çörək arasında ət dönər 150 qr, kahı, xiyar, pomidor, mayonez',{isNew:true}],
    ['Ət Dönər Berlin 270 qr',6.00,'Tombik çörək arasında ət 80 qr, xüsusi sous, pomidor, xiyar, qırmızı kələm',{isNew:true}],
    ['Ət Dönər Lahmacun 210 qr',6.00,'Çörək arasında ət dönər 150 qr, kahı, xiyar, pomidor, mayonez'],
