@@ -1,5 +1,31 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
+function playIntro() {
+  const intro = $('.intro');
+  const logo = intro.querySelector('img');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    intro.remove();
+    return;
+  }
+  const dismiss = () => {
+    document.removeEventListener('focusin', dismiss);
+    intro.remove();
+  };
+  document.addEventListener('focusin', dismiss);
+  intro.addEventListener('click', dismiss);
+  intro.addEventListener('animationend', event => {
+    if (event.target === intro) dismiss();
+  });
+  const start = () => intro.classList.add('ready');
+  if (logo.complete) {
+    if (logo.naturalWidth) start();
+    else dismiss();
+  } else {
+    logo.addEventListener('load', start, {once:true});
+    logo.addEventListener('error', dismiss, {once:true});
+  }
+}
+playIntro();
 const priceText = cents => '₼' + (cents / 100).toFixed(2);
 const branch = {name:'Masazır', address:'Masazır qəsəbəsi, Qurtuluş 93 yaşayış kompleksi', phone:'+994 51 515 52 75'};
 const whatsapp = message => 'https://wa.me/994773413525?text=' + encodeURIComponent(message);
@@ -294,14 +320,20 @@ $('#grid').onclick = e => {
   changeQuantity(p, Number(step.dataset.step));
   if (e.detail === 0 && step.disabled) card.querySelector('[data-step="1"]').focus({preventScroll:true});
 };
-// Keep old drink IDs from being mistaken for different products after removals.
+const basketKey = 'pasham-cart-v3';
 function loadBasket() {
-  const current = read('pasham-cart-v2', null);
+  const current = read(basketKey, null);
   if (current !== null) return current;
-  const old = read('pasham-cart', []);
+  // The first nine drink IDs were the same in both previous menus.
+  // Discard discontinued drinks instead of reusing their positions.
+  const old = read('pasham-cart-v2', null) ?? read('pasham-cart', []);
   if (!Array.isArray(old)) return [];
-  return old.filter(r => r && (r.category !== 8 || ![9,12].includes(r.item)))
-    .map(r => r.category === 8 && [10,11].includes(r.item) ? {...r,item:r.item-1} : r);
+  const drinkIds = [0, null, 1, 2, 3, 6, 7, 8, 9];
+  return old.flatMap(row => {
+    if (row?.category !== 8) return [row];
+    const item = drinkIds[row.item];
+    return Number.isInteger(item) ? [{...row, item}] : [];
+  });
 }
 const saved = loadBasket();
 let cart = Array.isArray(saved) ? saved.filter(row => row && Number.isInteger(row.category) &&
@@ -319,7 +351,7 @@ function changeQuantity(product, delta) {
   highlightChange($('#count'));
 }
 function updateCart() {
-  save('pasham-cart-v2', cart);
+  save(basketKey, cart);
   $('.floating').hidden = !cart.length;
   $('#count').textContent = cart.reduce((sum,r) => sum+r.quantity,0);
   $('#subtotal').textContent = $('#total strong').textContent = priceText(total());

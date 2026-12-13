@@ -9,12 +9,26 @@ const menu = [
    ['Ailəvi set',22.90,[[1,'Qarışıq pizza'],[4,'Sadə lahmacun'],[1,'Coca-Cola (1 l)']]],
    ['Doyumlu set',22,[[4,'Dönər'],[4,'Sadə lahmacun'],[4,'Coca-Cola (0,3 l)']]],
    ['Combo Max set',38,[[3,'Toyuq burger'],[3,'Kartof fri'],[1,'Qarışıq pizza'],[3,'Coca-Cola (0,3 l)']]],
-   ['Tantuni kombo set',27,[[4,'Tantuni'],[4,'Kartof fri'],[4,'Köpüklü ayran']]],
-   ['Dördlü set',24,[[4,'Mərci şorbası'],[4,'Toyuq dönər'],[4,'Köpüklü ayran']]],
+   ['Tantuni kombo set',27,[[4,'Tantuni'],[4,'Kartof fri'],[4,'Paket ayran']]],
+   ['Dördlü set',24,[[4,'Mərci şorbası'],[4,'Toyuq dönər'],[4,'Paket ayran']]],
    ['Uşaq menyusu',7,[[1,'Nuggets (porsiya)'],[1,'Kartof fri'],[1,'Meyvə şirəsi (çöplü)']]],
-   ['Biznes lunch',5.90,[[1,'Dönər'],[1,'Mərci şorbası'],[1,'Ayran']]],
+   ['Biznes lunch',5.90,[[1,'Dönər'],[1,'Mərci şorbası'],[1,'Paket ayran']]],
    ['Biznes lunch (lahmacun)',5.80,[[1,'Sadə lahmacun'],[1,'Mərci şorbası'],[1,'Coca-Cola (0,3 l)']]]
  ]],
  ['Şorbalar','soup',[['Mərci yarım',1.50],['Mərci tam',3],['Toyuq şorbası',4.50],['Tomat şorbası',4.50],['Göbələk şorbası',4.50]]],
- ['İçkilər','drinks',[['Köpüklü Ayran',1.50],['Təbii Limonad',2.50],['Coca-Cola 0,3 l',1],['Coca-Cola 0,5 l',2],['Coca-Cola 330 ml',2.50],['Pepsi 0,3 l',1],['Pepsi 0,5 l',2],['Fanta 0,3 l',1],['Fanta 0,5 l',2],['Cappy 300 ml',2],['Fuse Tea Şaftalı 500 ml',2]]]
+ ['İçkilər','drinks',[
+   ['Paket Ayran',1.50],
+   ['Coca-Cola 0,3 l',1],
+   ['Coca-Cola 0,5 l',2],
+   ['Coca-Cola 330 ml (banka)',2.50],
+   ['Coca-Cola 330 ml (şüşə)',2.50],
+   ['Coca-Cola Zero 330 ml (banka)',2.50],
+   ['Pepsi 0,3 l',1],
+   ['Pepsi 0,5 l',2],
+   ['Fanta 0,3 l',1],
+   ['Fanta 0,5 l',2],
+   ['Fanta 330 ml (banka)',2.50],
+   ['Sprite 330 ml (banka)',2.50],
+   ['Ice Tea 330 ml (banka)',2.50]
+ ]]
 ];

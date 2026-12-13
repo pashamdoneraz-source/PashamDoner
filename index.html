@@ -8,11 +8,15 @@
   <title>Paşam Dönər | Menyu və sifariş</title>
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
-  <script src="menu.js?v=3" defer></script>
-  <script src="app.js?v=6" defer></script>
+  <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="menu.js?v=7" defer></script>
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
+<div class="intro" aria-hidden="true">
+  <img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high">
+</div>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="wa" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 3.3 3.7L2 22l2-5Z"/><path fill="currentColor" stroke="none" d="M8 6.5c-2.5 1.8-1 5 .8 7s5.3 4.3 7.6 3.1c.9-.5 1.5-2.1 1-2.5l-2.6-1.3c-.8-.3-1.2 1.6-1.9 1.3a8.5 8.5 0 0 1-3.7-3.5c-.3-.6 1.2-1.1 1-1.9L9.1 6.5Z"/></symbol>
@@ -33,7 +37,30 @@
 </nav>
 <main id="grid" class="wrap" aria-label="Menyu"></main>
 <footer>
-  <div class="wrap">
+  <section class="about" id="haqqimizda" aria-labelledby="about-title">
+    <div class="wrap about-inner">
+      <div>
+        <h2 id="about-title">Paşam Dönər haqqında</h2>
+        <p class="about-heading">Dada <span>önəm veririk</span></p>
+        <p>Paşam Dönər dadlı fasilə etmək, doyumlu nahar yemək və sevdikləri ilə süfrə paylaşmaq istəyənlər üçün xoş seçimdir. İsti çörəkdə və ya lavaşda toyuq və ət dönəri, burger, pide, pizza və müxtəlif setlər arasından ürəyincə olanı tapa bilərsən.</p>
+        <p>Menyumuzdakı yeməklər halal ərzaqlarla hazırlanır. Sadə və doyumlu nahar üçün dönərini mərci, toyuq, tomat və ya göbələk şorbalarımızdan biri ilə tamamla. Ailənlə və dostlarınla bölüşmək üçün isə qarışıq pizza və set seçimlərinə bax.</p>
+        <p>İlk dəfə sifariş edirsən? Klassik çörəkdə dönərdən başla, növbəti dəfə isə lavaşda, porsiyada və ya fərqli seçimlərlə dadını dəyiş. İndi menyuya bax, seçimini et və WhatsApp-la bizə göndər — Masazır filialımızda səni ləzzətli yemək və mehriban xidmətlə gözləyirik.</p>
+        <ul class="suggestions">
+          <li><a href="#menu/chicken">Dönər</a>Çörəkdə, lavaşda və porsiyada</li>
+          <li><a href="#menu/pide">Pide</a>Pendirli, qiyməli və sucuklu</li>
+          <li><a href="#menu/pizza">Pizza</a>Kiçik və böyük ölçüdə</li>
+          <li><a href="#menu/sets">Setlər</a>Nahar və ailə üçün seçimlər</li>
+        </ul>
+      </div>
+      <a class="about-gallery" href="#menu/sets" aria-label="Kombo menyulara bax">
+        <span class="family"></span>
+        <span class="combo"></span>
+        <span class="kids"></span>
+        <img src="assets/menu-business-lunch.jpg" width="418" height="418" loading="lazy" alt="">
+      </a>
+    </div>
+  </section>
+  <div class="wrap footer-links">
     <a data-map target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-address></span></a>
     <a href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><svg><use href="#ig"/></svg>@pashamdoner</a>
   </div>
