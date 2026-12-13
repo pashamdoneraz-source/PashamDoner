@@ -60,8 +60,8 @@ const groups = menu.map(([title, key, rows], category) => {
     }
     return [row];
   });
-  const products = options.map(([name, price, details, {isNew = false} = {}], item) => ({
-    category, item, label:name, name, isNew, cents:Math.round(price * 100),
+  const products = options.map(([name, price, details], item) => ({
+    category, item, label:name, name, cents:Math.round(price * 100),
     contents:Array.isArray(details) ? details : null,
     ingredients:typeof details === 'string' ? details : ''
   }));
@@ -233,10 +233,7 @@ function productCards(group) {
     ${p.sectionTitle ? `<h2 class="subheading">${p.sectionTitle}</h2>` : ''}
     <article class="product${p.ingredients ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">
-        <div class="product-heading">
-          <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
-          ${p.isNew ? '<span class="new-label">Yeni</span>' : ''}
-        </div>
+        <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
         ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : `<strong>${priceText(p.cents)}</strong>`}
       </button>
       ${p.ingredients ? `<strong>${priceText(p.cents)}</strong>` : ''}

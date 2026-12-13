@@ -1,5 +1,5 @@
-function burgerSet(burger, price, options) {
-  return [burger + ' Set', price, [[1,burger],[1,'İçki 0,3 l'],[1,'Kartof fri']], options];
+function burgerSet(burger, price) {
+  return [burger + ' Set', price, [[1,burger],[1,'İçki 0,3 l'],[1,'Kartof fri']]];
 }
 
 const menu = [
@@ -10,11 +10,11 @@ const menu = [
    ['Toyuq Dönər Şaurma 270 qr',3.80,'Çörək/lavaş arasında toyuq dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Tombik 320 qr',4.50,'Çörək arasında toyuq dönər 100 qr, kahı, turşu xiyar, pomidor, mayonez, pendir, fri'],
    ['Toyuq Dönər Paşam Lavaş 340 qr',6.00,'Xəmir arasında toyuq dönər 120 qr, kahı, xiyar, pomidor, pendir, fri'],
-   ['Toyuq Dönər Ərəb Şaurma 200 qr',5.50,'Xüsusi lavaş arasında toyuq 80 qr, xüsusi sous, fri, göy soğan, pomidor',{isNew:true}],
-   ['Toyuq Dönər Limuzin 550 qr',5.90,'Çörək arasında toyuq dönər 200 qr, kahı, xiyar, pomidor, mayonez',{isNew:true}],
-   ['Toyuq Dönər Berlin 220 qr',5.00,'Tombik çörək arasında toyuq 90 qr, xüsusi sous, pomidor, xiyar, qırmızı kələm',{isNew:true}],
+   ['Toyuq Dönər Ərəb Şaurma 200 qr',5.50,'Xüsusi lavaş arasında toyuq 80 qr, xüsusi sous, fri, göy soğan, pomidor'],
+   ['Toyuq Dönər Limuzin 550 qr',5.90,'Çörək arasında toyuq dönər 200 qr, kahı, xiyar, pomidor, mayonez'],
+   ['Toyuq Dönər Berlin 220 qr',5.00,'Tombik çörək arasında toyuq 90 qr, xüsusi sous, pomidor, xiyar, qırmızı kələm'],
    ['Toyuq Dönər Lahmacun 210 qr',5.00,'Lahmacun arasında toyuq dönər 60 qr'],
-   ['Toyuq Dönər Paşam Şaurma 150 qr',5.50,'Ətli lahmacun arasında toyuq dönər 150 qr',{isNew:true}],
+   ['Toyuq Dönər Paşam Şaurma 150 qr',5.50,'Ətli lahmacun arasında toyuq dönər 150 qr'],
    ['Toyuq Dönər Paşam Fırın 280 qr',6.50,'Xəmir ilə toyuq dönər 100 qr, kahı, turşu xiyar, pomidor, yaşıl bibər, pendir'],
    ['Toyuq Dönər Paşam Pide 360 qr',8.50,'Çörək arasında toyuq dönər 150 qr, xiyar, pomidor'],
    ['Toyuq Dönər Porsion 200 qr',8.00,'Tabaqda toyuq dönər 110 qr, fri, xiyar, pomidor, mayonez-ketçup, çörək'],
@@ -28,9 +28,9 @@ const menu = [
    ['Ət Dönər Şaurma 270 qr',4.30,'Çörək/lavaş arasında ət dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Ət Dönər Tombik 320 qr',5.50,'Çörək arasında ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Ət Dönər Paşam Lavaş 340 qr',9.00,'Xəmir arasında ət dönər 120 qr, kahı, xiyar, pomidor, pendir, fri'],
-   ['Ət Dönər Ərəb Şaurma 260 qr',6.00,'Xüsusi lavaş arasında ət 90 qr, xüsusi sous, fri, göy soğan, pomidor',{isNew:true}],
-   ['Ət Dönər Limuzin 550 qr',7.30,'Çörək arasında ət dönər 150 qr, kahı, xiyar, pomidor, mayonez',{isNew:true}],
-   ['Ət Dönər Berlin 270 qr',6.00,'Tombik çörək arasında ət 80 qr, xüsusi sous, pomidor, xiyar, qırmızı kələm',{isNew:true}],
+   ['Ət Dönər Ərəb Şaurma 260 qr',6.00,'Xüsusi lavaş arasında ət 90 qr, xüsusi sous, fri, göy soğan, pomidor'],
+   ['Ət Dönər Limuzin 550 qr',7.30,'Çörək arasında ət dönər 150 qr, kahı, xiyar, pomidor, mayonez'],
+   ['Ət Dönər Berlin 270 qr',6.00,'Tombik çörək arasında ət 80 qr, xüsusi sous, pomidor, xiyar, qırmızı kələm'],
    ['Ət Dönər Lahmacun 210 qr',6.00,'Çörək arasında ət dönər 150 qr, kahı, xiyar, pomidor, mayonez'],
    ['Ət Dönər Paşam Fırın 280 qr',7.00,'Xəmir ilə ət dönər 100 qr, kahı, turşu xiyar, pomidor, yaşıl bibər, pendir'],
    ['Ət Dönər Paşam Pide 360 qr',9.00,'Çörək arasında ət dönər 150 qr, xiyar, pomidor'],
@@ -52,16 +52,16 @@ const menu = [
    ['Burger Ət 230 qr',5.50,'Çörək, ət 90 qr, kahı, sous, turşu xiyar, pomidor'],
    ['Çizburger Toyuq 230 qr',6.00,'Çörək, toyuq əti 90 qr, pendir, kahı, sous, turşu xiyar, pomidor'],
    ['Çizburger Ət 230 qr',6.50,'Çörək, ət 90 qr, pendir, kahı, sous, turşu xiyar, pomidor'],
-   ['Burger Toyuq 2X 320 qr',6.00,'Çörək, toyuq əti 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
-   ['Burger Ət 2X 320 qr',6.50,'Çörək, ət 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
+   ['Burger Toyuq 2X 320 qr',6.00,'Çörək, toyuq əti 180 qr, kahı, sous, turşu xiyar, pomidor'],
+   ['Burger Ət 2X 320 qr',6.50,'Çörək, ət 180 qr, kahı, sous, turşu xiyar, pomidor'],
    ['Kartof Fri 160 qr',3.00],
    ['Naqget (5 ədəd)',6.00],
    burgerSet('Burger Toyuq',7.00),
    burgerSet('Burger Ət',8.00),
    burgerSet('Çizburger Toyuq',7.50),
    burgerSet('Çizburger Ət',8.50),
-   burgerSet('Burger Toyuq 2X',8.00,{isNew:true}),
-   burgerSet('Burger Ət 2X',9.00,{isNew:true})
+   burgerSet('Burger Toyuq 2X',8.00),
+   burgerSet('Burger Ət 2X',9.00)
  ]],
  ['Lahmacun və tantuni','lahmacun',[
    ['Lahmacun Sadə 150 qr',2.60,'Sadə xəmir üzərində qiymə 80 qr'],
