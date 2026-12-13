@@ -1,3 +1,7 @@
+function burgerSet(burger, price, options) {
+  return [burger + ' Set', price, [[1,burger],[1,'İçki 0,3 l'],[1,'Kartof fri']], options];
+}
+
 const menu = [
  ['Toyuq dönərlər','chicken',[
    ['Toyuq Dönər Çörək 250 qr',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez'],
@@ -35,9 +39,37 @@ const menu = [
    ['Ət Dönər İsgəndər 220 qr',12.00,'Tabaqda ət dönər 120 qr, üzərində qatıq, suxarı, közlənmiş pomidor və bibər']
  ]],
  ['Pizzalar','pizza',[['Marqarita · kiçik / böyük','8.00 / 11.00'],['Sosisli · kiçik / böyük','8.00 / 11.00'],['Kolbasalı · kiçik / böyük','8.00 / 11.00'],['Göbələkli · kiçik / böyük','8.00 / 11.00'],['Peperoni · kiçik / böyük','8.00 / 12.00'],['Sucuqlu · kiçik / böyük','9.00 / 12.00'],['Toyuqlu · kiçik / böyük','9.00 / 13.00'],['Ətli · kiçik / böyük','10.00 / 14.00'],['Qarışıq · kiçik / böyük','10.00 / 14.00'],['Paşam · kiçik / böyük','11.00 / 15.00']]],
- ['Pidelər','pide',[['Pendirli Pide',6],['Toyuqlu Pide',6],['Qiyməli Pide',6],['Sucuqlu Pide',8],['Paşam Pide',8],['Qapalı Pide',9]]],
- ['Burgerlər','burger',[['Burger Toyuq',5],['Burger Ət',5.50],['Çizburger Toyuq',6],['Çizburger Ət',6.50],['Kartof Fri',3],['Nuggets',6],['Burger Toyuq Set',7],['Burger Ət Set',8],['Çizburger Toyuq Set',7.50],['Çizburger Ət Set',8.50]]],
- ['Lahmacun və tantuni','lahmacun',[['Sadə Lahmacun',2.60],['Qozlu Lahmacun',3.30],['Pendirli Lahmacun',3.50],['Qarışıq Lahmacun',3.50],['Klab Sendviç',8],['Çörək Tantuni',5],['Lavaş Tantuni',5],['Porsiyon Tantuni',9]]],
+ ['Pidelər','pide',[
+   ['Pide Pendirli 260 qr',5.00,'Sadə xəmir üzərində pendir'],
+   ['Pide Toyuqlu 290 qr',5.50,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
+   ['Pide Qiyməli 230 qr',6.00,'Sadə xəmir üzərində qiymə 100 qr'],
+   ['Pide Sucuklu 280 qr',6.50,'Sadə xəmir üzərində sucuk, pendir'],
+   ['Pide Paşam 380 qr',3.00,'Sadə xəmir üzərində kolbasa, sosis, bibər, pomidor, göbələk, zeytun, pendir'],
+   ['Pide Qapalı 340 qr',6.00,'Sadə xəmir üzərində pomidor, bibər, ət 40 qr, pendir']
+ ]],
+ ['Burgerlər','burger',[
+   ['Burger Toyuq 230 qr',5.00,'Çörək, toyuq əti 90 qr, kahı, sous, turşu xiyar, pomidor'],
+   ['Burger Ət 230 qr',5.50,'Çörək, ət 90 qr, kahı, sous, turşu xiyar, pomidor'],
+   ['Çizburger Toyuq 230 qr',6.00,'Çörək, toyuq əti 90 qr, pendir, kahı, sous, turşu xiyar, pomidor'],
+   ['Çizburger Ət 230 qr',6.50,'Çörək, ət 90 qr, pendir, kahı, sous, turşu xiyar, pomidor'],
+   ['Burger Toyuq 2X 320 qr',6.00,'Çörək, toyuq əti 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
+   ['Burger Ət 2X 320 qr',6.50,'Çörək, ət 180 qr, kahı, sous, turşu xiyar, pomidor',{isNew:true}],
+   ['Kartof Fri 160 qr',3.20],
+   ['Naqget (5 ədəd)',6.00],
+   burgerSet('Burger Toyuq',7.00),
+   burgerSet('Burger Ət',8.00),
+   burgerSet('Çizburger Toyuq',7.50),
+   burgerSet('Çizburger Ət',8.50),
+   burgerSet('Burger Toyuq 2X',8.00,{isNew:true}),
+   burgerSet('Burger Ət 2X',9.00,{isNew:true})
+ ]],
+ ['Lahmacun və tantuni','lahmacun',[
+   ['Lahmacun Sadə 150 qr',2.60,'Sadə xəmir üzərində qiymə 80 qr'],
+   ['Lahmacun Pendirli 210 qr',3.30,'Sadə xəmir üzərində qiymə 80 qr, pendir'],
+   ['Lahmacun Qozlu 170 qr',3.50,'Sadə xəmir üzərində qiymə 80 qr, qoz'],
+   ['Lahmacun Qarışıq 230 qr',3.50,'Sadə xəmir üzərində qiymə 80 qr, pendir, qoz'],
+   ['Klab Sendviç',8],['Çörək Tantuni',5],['Lavaş Tantuni',5],['Porsiyon Tantuni',9]
+ ]],
  ['Setlər','sets',[
    ['Ailəvi set',22.90,[[1,'Qarışıq pizza'],[4,'Sadə lahmacun'],[1,'Coca-Cola (1 l)']]],
    ['Doyumlu set',22,[[4,'Dönər'],[4,'Sadə lahmacun'],[4,'Coca-Cola (0,3 l)']]],

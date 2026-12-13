@@ -72,6 +72,11 @@ const groups = menu.map(([title, key, rows], category) => {
       else p.variants = [[pizzaSizes[0],i],[pizzaSizes[1],i+1]];
     });
   }
+  if (key === 'burger') {
+    const sets = products.filter(p => p.contents);
+    if (sets.length) sets[0].sectionTitle = 'Burger setlər';
+    for (const set of sets) set.ingredients = set.contents.map(([,food]) => food).join(', ');
+  }
   if (key === 'sets') {
     for (const item of [1,6]) {
       const p = products[item];
@@ -225,6 +230,7 @@ function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
     return `
+    ${p.sectionTitle ? `<h2 class="subheading">${p.sectionTitle}</h2>` : ''}
     <article class="product${p.ingredients ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">
         <div class="product-heading">
