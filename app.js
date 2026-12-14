@@ -41,6 +41,22 @@ const groups = menu.map(([title, key, rows], category) => {
     ingredients:typeof details === 'string' ? details : ''
   }));
   // Variants share a card but retain distinct basket identifiers.
+  options.forEach(([, , , {weight, sizes} = {}], item) => {
+    if (!sizes) return;
+    const base = products[item];
+    const title = base.name;
+    const standard = `Standart (${weight} qr)`;
+    base.name = base.label = `${title} — ${standard}`;
+    const variants = [[standard, item]];
+    for (const [size, price] of Object.entries(sizes)) {
+      const name = `${title} — ${size}`;
+      const id = products.length;
+      variants.push([size, id]);
+      products.push({...base, item:id, name, label:name, variantOnly:true,
+        cents:Math.round(price * 100), ingredients:base.ingredients.replace(/ \d+ qr/g, '')});
+    }
+    base.variants = variants;
+  });
   if (key === 'pizza') {
     products.forEach((p, i) => {
       p.size = pizzaSizes[i % pizzaSizes.length];
@@ -237,14 +253,18 @@ function productCards(group) {
         </span>
       </article>`;
     const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
+    const portioned = p.ingredients && p.variants;
+    const separatePrice = p.ingredients && !portioned;
+    const price = `<strong>${priceText(p.cents)}</strong>`;
     return `
     ${p.sectionTitle ? `<h2 class="subheading">${p.sectionTitle}</h2>` : ''}
-    <article class="product${p.ingredients ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
+    <article class="product${portioned ? ' portioned' : separatePrice ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">
         <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
-        ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : `<strong>${priceText(p.cents)}</strong>`}
+        ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : ''}
+        ${separatePrice ? '' : price}
       </button>
-      ${p.ingredients ? `<strong>${priceText(p.cents)}</strong>` : ''}
+      ${separatePrice ? price : ''}
       ${variantPicker(p,title)}
       <div class="stepper">
         <button data-step="-1" aria-label="${title} sayını azalt" disabled>−</button>
@@ -266,6 +286,8 @@ function chooseVariant(card, value) {
   card.dataset.item = value;
   const price = card.querySelector('strong');
   const product = getProduct(card.dataset);
+  const ingredients = card.querySelector('.ingredients');
+  if (ingredients) ingredients.textContent = product.ingredients;
   if (price.textContent !== priceText(product.cents)) {
     price.textContent = priceText(product.cents);
     highlightChange(price);

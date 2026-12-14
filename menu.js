@@ -4,8 +4,8 @@ function burgerSet(burger, price) {
 
 const menu = [
  ['Toyuq dönərlər','chicken',[
-   ['Toyuq Dönər Çörək 250 qr',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez'],
-   ['Toyuq Dönər Lavaş 260 qr',3.00,'Çörək arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez'],
+   ['Toyuq Dönər Çörək',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez',{weight:250,sizes:{Orta:3.80,Böyük:4.80}}],
+   ['Toyuq Dönər Lavaş',3.00,'Lavaş arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez',{weight:260,sizes:{Orta:4.00,Böyük:5.00}}],
    ['Toyuq Dönər Bastırma 300 qr',3.90,'Çörək içərisində toyuq dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Şaurma 270 qr',3.80,'Çörək/lavaş arasında toyuq dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Tombik 320 qr',4.50,'Çörək arasında toyuq dönər 100 qr, kahı, turşu xiyar, pomidor, mayonez, pendir, fri'],
@@ -22,8 +22,8 @@ const menu = [
    ['Toyuq Dönər İsgəndər 220 qr',11.00,'Tabaqda toyuq dönər 120 qr, üzərində qatıq, suxarı, közlənmiş pomidor və bibər']
  ]],
  ['Ət dönərlər','meat',[
-   ['Ət Dönər Çörək 250 qr',3.50,'Çörək arasında ət dönər 80 qr, kahı, xiyar, pomidor, mayonez'],
-   ['Ət Dönər Lavaş 260 qr',3.90,'Çörək arasında ət dönər 90 qr, kahı, xiyar, pomidor, mayonez'],
+   ['Ət Dönər Çörək',3.50,'Çörək arasında ət dönər 80 qr, kahı, xiyar, pomidor, mayonez',{weight:250,sizes:{Orta:5.00,Böyük:6.50}}],
+   ['Ət Dönər Lavaş',3.90,'Lavaş arasında ət dönər 90 qr, kahı, xiyar, pomidor, mayonez',{weight:260,sizes:{Orta:5.00,Böyük:7.00}}],
    ['Ət Dönər Bastırma 300 qr',4.50,'Çörək içərisində ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Ət Dönər Şaurma 270 qr',4.30,'Çörək/lavaş arasında ət dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Ət Dönər Tombik 320 qr',5.50,'Çörək arasında ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],

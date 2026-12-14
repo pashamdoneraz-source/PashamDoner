@@ -221,6 +221,10 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
  .product{grid-template-columns:minmax(0,1fr) auto}
  .product .variant{grid-column:1;grid-row:2;width:min(100%,164px);margin-top:6px}
  .product .stepper{grid-column:2;grid-row:1 / span 2}
+ .portioned .open{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:baseline}
+ .portioned .ingredients{grid-column:1/-1}
+ .portioned strong{grid-column:2;grid-row:1;white-space:nowrap}
+ .portioned .stepper{grid-row:2;margin-top:6px}
  .with-ingredients{row-gap:8px;padding-block:12px}
  .with-ingredients .open{grid-column:1/-1;gap:5px}
  .ingredients{font-size:13px}
