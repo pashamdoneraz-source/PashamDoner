@@ -1,35 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
-// Start at the header on entry, then let the category links work normally.
+// A fresh visit always starts on the landing page.
 history.scrollRestoration = 'manual';
 if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
 window.addEventListener('pageshow', () => window.scrollTo(0, 0));
-function playIntro() {
-  const intro = $('.intro');
-  const logo = intro.querySelector('img');
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    intro.remove();
-    return;
-  }
-  const dismiss = () => {
-    document.removeEventListener('focusin', dismiss);
-    intro.remove();
-  };
-  document.addEventListener('focusin', dismiss);
-  intro.addEventListener('click', dismiss);
-  intro.addEventListener('animationend', event => {
-    if (event.target === intro) dismiss();
-  });
-  const start = () => intro.classList.add('ready');
-  if (logo.complete) {
-    if (logo.naturalWidth) start();
-    else dismiss();
-  } else {
-    logo.addEventListener('load', start, {once:true});
-    logo.addEventListener('error', dismiss, {once:true});
-  }
-}
-playIntro();
 const priceText = cents => '₼' + (cents / 100).toFixed(2);
 const branch = {name:'Masazır', address:'Masazır qəsəbəsi, Qurtuluş 93 yaşayış kompleksi', phone:'+994 51 515 52 75'};
 const whatsapp = message => 'https://wa.me/994773413525?text=' + encodeURIComponent(message);
@@ -37,7 +11,7 @@ function showLocation({name, phone, address}) {
   $$('[data-city]').forEach(node => node.textContent = name);
   $$('[data-address]').forEach(node => node.textContent = address);
   $('[data-phone] span').textContent = phone;
-  $('[data-phone]').href = 'tel:' + phone.replaceAll(' ', '');
+  $$('[data-phone]').forEach(link => link.href = 'tel:' + phone.replaceAll(' ', ''));
   $$('[data-chat]').forEach(node => node.href = whatsapp(`Salam! ${name} filialından sifariş vermək istəyirəm.`));
   const search = encodeURIComponent('Paşam Dönər, ' + address);
   $$('[data-map]').forEach(node => node.href = 'https://www.google.com/maps/search/?api=1&query=' + search);
@@ -121,8 +95,11 @@ function renderMenu() {
 
   const sections = [...$$('#grid section')];
   const links = [...nav.children];
+  const home = $('#home');
+  const menuPage = $('#menu');
   let active;
   function followScroll() {
+    if (menuPage.hidden) return;
     const edge = nav.offsetHeight + 20;
     const index = sections.reduce((current, section, i) =>
       section.getBoundingClientRect().top <= edge ? i : current, 0);
@@ -134,7 +111,24 @@ function renderMenu() {
     link.setAttribute('aria-current','location');
     nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
   }
-  followScroll();
+  function showPage() {
+    const target = location.hash.slice(1);
+    const category = sections.find(section => section.id === target);
+    const inMenu = target === 'menu' || Boolean(category);
+    if (inMenu !== home.hidden) {
+      $$('dialog[open]').forEach(dialog => dialog.close());
+      $$('.variant .options:not([hidden])').forEach(list => closePicker(list.parentElement));
+      home.hidden = inMenu;
+      menuPage.hidden = !inMenu;
+      document.title = inMenu ? 'Paşam Dönər | Menyu və sifariş' : 'Paşam Dönər | Masazır';
+      (inMenu ? menuPage : home).focus({preventScroll:true});
+    }
+    if (category) category.scrollIntoView();
+    else if (target === 'haqqimizda') $('#haqqimizda').scrollIntoView();
+    else window.scrollTo(0, 0);
+    followScroll();
+  }
+  window.addEventListener('hashchange', showPage);
   window.addEventListener('scroll', followScroll, {passive:true});
   window.addEventListener('resize', () => {
     active?.removeAttribute('aria-current');
@@ -379,7 +373,7 @@ function updateCart() {
         <button data-step="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}
         <button data-step="1" aria-label="${label} sayını artır">+</button>
       </div></article>`;
-  }).join('') || '<p>Səbətiniz boşdur. <a href="#top">Menyuya bax →</a></p>';
+  }).join('') || '<p>Səbətiniz boşdur. <a href="#menu">Menyuya bax →</a></p>';
 }
 $('#items').onclick = e => {
   if (e.target.matches('a')) $('#basket').close();

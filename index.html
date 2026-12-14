@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fa3b0f">
   <meta name="description" content="Paşam Dönər — Masazır filialı. Menyu, qiymətlər və WhatsApp ilə sifariş.">
-  <title>Paşam Dönər | Menyu və sifariş</title>
+  <title>Paşam Dönər | Masazır</title>
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="menu.js?v=18" defer></script>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </head>
 <body>
-<div class="intro" aria-hidden="true">
-  <div class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high"></div>
-</div>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="wa" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 3.3 3.7L2 22l2-5Z"/><path fill="currentColor" stroke="none" d="M8 6.5c-2.5 1.8-1 5 .8 7s5.3 4.3 7.6 3.1c.9-.5 1.5-2.1 1-2.5l-2.6-1.3c-.8-.3-1.2 1.6-1.9 1.3a8.5 8.5 0 0 1-3.7-3.5c-.3-.6 1.2-1.1 1-1.9L9.1 6.5Z"/></symbol>
@@ -25,19 +22,21 @@
   <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></symbol>
   <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></symbol>
 </svg>
-<header id="top">
-  <div class="wrap topbar">
-    <h1><img src="assets/pasam-fast-food.svg" alt="Paşam Dönər" width="180" height="64"><span class="sr-only">Menyu və sifariş</span></h1>
-    <a class="location" data-map target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-city></span> filialı</a>
-    <a class="phone" data-phone aria-label="Filiala zəng et"><svg><use href="#phone"/></svg><span></span></a>
-    <a class="pill whatsapp" target="_blank" rel="noopener" data-chat aria-label="WhatsApp-la yaz"><svg><use href="#wa"/></svg><span>WhatsApp</span></a>
-  </div>
-</header>
-<nav aria-label="Menyu kateqoriyaları">
-  <div id="categories" class="wrap"></div>
-</nav>
-<main id="grid" class="wrap" aria-label="Menyu"></main>
-<footer>
+<div id="home" tabindex="-1">
+<main>
+  <section class="intro" aria-label="Paşam Dönər">
+    <div class="intro-center">
+      <h1 class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="Paşam Dönər" fetchpriority="high"></h1>
+      <div class="intro-actions">
+        <a class="pill view-menu" href="#menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15"/></svg>
+          Menyuya bax
+        </a>
+        <a class="pill call-branch" data-phone><svg aria-hidden="true"><use href="#phone"/></svg>Zəng et</a>
+      </div>
+    </div>
+    <a class="about-link" href="#haqqimizda">Haqqımızda<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
+  </section>
   <section class="about" id="haqqimizda" aria-labelledby="about-title">
     <div class="wrap about-inner">
       <div>
@@ -66,15 +65,32 @@
       </div>
     </div>
   </section>
+</main>
+<footer>
   <div class="wrap footer-links">
     <a data-map target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-address></span></a>
     <a href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><svg><use href="#ig"/></svg>@pashamdoner</a>
   </div>
 </footer>
+</div>
+<div id="menu" tabindex="-1" hidden>
+<header>
+  <div class="wrap topbar">
+    <h1><a class="back-home" href="#home" aria-label="Ana səhifəyə qayıt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="assets/pasam-fast-food.svg" alt="Paşam Dönər" width="180" height="64"></a><span class="sr-only">Menyu və sifariş</span></h1>
+    <a class="location" data-map target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-city></span> filialı</a>
+    <a class="phone" data-phone aria-label="Filiala zəng et"><svg><use href="#phone"/></svg><span></span></a>
+    <a class="pill whatsapp" target="_blank" rel="noopener" data-chat aria-label="WhatsApp-la yaz"><svg><use href="#wa"/></svg><span>WhatsApp</span></a>
+  </div>
+</header>
+<nav aria-label="Menyu kateqoriyaları">
+  <div id="categories" class="wrap"></div>
+</nav>
+<main id="grid" class="wrap" aria-label="Menyu"></main>
 <button class="pill floating" hidden aria-haspopup="dialog" aria-controls="basket">
   <svg><use href="#cart"/></svg><b id="count"></b>
   <span>Səbətə bax</span><strong id="subtotal" aria-live="polite"></strong>
 </button>
+</div>
 <dialog id="product" aria-labelledby="product-name">
   <button class="close" aria-label="Bağla">×</button>
   <h2><span id="product-name"></span> <span id="product-price"></span></h2>
