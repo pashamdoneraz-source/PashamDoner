@@ -69,7 +69,7 @@ const groups = menu.map(([title, key, rows], category) => {
     if (!sizes) return;
     const base = products[item];
     const title = base.name;
-    const standard = `Standart (${weight} qr)`;
+    const standard = weight == null ? 'Standart' : `Standart (${weight} qr)`;
     base.name = base.label = `${title} — ${standard}`;
     const variants = [[standard, item]];
     for (const [size, price] of Object.entries(sizes)) {

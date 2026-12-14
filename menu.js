@@ -4,8 +4,8 @@ function burgerSet(burger, price) {
 
 const menu = [
  ['Toyuq dönərlər','chicken',[
-   ['Toyuq Dönər Çörək',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez',{weight:250,sizes:{Orta:3.80,Böyük:4.80}}],
-   ['Toyuq Dönər Lavaş',3.00,'Lavaş arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez',{weight:260,sizes:{Orta:4.00,Böyük:5.00}}],
+   ['Toyuq Dönər Çörək',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez',{sizes:{Orta:3.80,Böyük:4.80}}],
+   ['Toyuq Dönər Lavaş',3.00,'Lavaş arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez',{sizes:{Orta:4.00,Böyük:5.00}}],
    ['Toyuq Dönər Bastırma 300 qr',3.90,'Çörək içərisində toyuq dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Şaurma 270 qr',3.80,'Çörək/lavaş arasında toyuq dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Tombik 320 qr',4.50,'Çörək arasında toyuq dönər 100 qr, kahı, turşu xiyar, pomidor, mayonez, pendir, fri'],
