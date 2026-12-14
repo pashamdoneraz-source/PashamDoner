@@ -9,9 +9,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
   <script src="menu.js?v=19" defer></script>
-  <script src="app.js?v=18" defer></script>
+  <script src="app.js?v=19" defer></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -19,23 +19,45 @@
   <symbol id="wa" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 3.3 3.7L2 22l2-5Z"/><path fill="currentColor" stroke="none" d="M8 6.5c-2.5 1.8-1 5 .8 7s5.3 4.3 7.6 3.1c.9-.5 1.5-2.1 1-2.5l-2.6-1.3c-.8-.3-1.2 1.6-1.9 1.3a8.5 8.5 0 0 1-3.7-3.5c-.3-.6 1.2-1.1 1-1.9L9.1 6.5Z"/></symbol>
   <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H3c-2 9 9 20 18 18v-5l-5-2-2 2q-4-2-6-6l2-2-2-5Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></symbol>
   <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/></symbol>
 </svg>
 <div id="home" tabindex="-1">
 <main>
   <section class="intro" aria-label="Paşam Dönər">
+    <div class="cover">
+      <div class="cover-tools">
+        <a data-map target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#pin"/></svg><span data-city></span> filialı</a>
+        <button id="share" type="button" aria-label="Səhifəni paylaş" title="Paylaş" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+        </button>
+        <span id="share-status" role="status"></span>
+      </div>
+    </div>
     <div class="intro-center">
-      <h1 class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="Paşam Dönər" fetchpriority="high"></h1>
+      <div class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high"></div>
+      <h1>Paşam Dönər</h1>
+      <p class="specialties">Halal dönər <span>•</span> Pide <span>•</span> Pizza <span>•</span> Burger</p>
       <div class="intro-actions">
         <a class="pill view-menu" href="#menu">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15"/></svg>
-          Menyuya bax
+          <span>Menyuya bax<small>Yeməyini seç və sifariş et</small></span>
+          <svg aria-hidden="true"><use href="#arrow"/></svg>
         </a>
         <a class="pill call-branch" data-phone><svg aria-hidden="true"><use href="#phone"/></svg>Zəng et</a>
       </div>
+      <section class="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Bizimlə əlaqə</h2>
+        <a data-phone><svg aria-hidden="true"><use href="#phone"/></svg><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a data-map target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#pin"/></svg><span data-address></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="social-links">
+          <a data-chat target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+          <a href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#ig"/></svg>Instagram</a>
+        </div>
+      </section>
+      <a class="about-link" href="#haqqimizda">Haqqımızda<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
     </div>
-    <a class="about-link" href="#haqqimizda">Haqqımızda<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
   </section>
   <section class="about" id="haqqimizda" aria-labelledby="about-title">
     <div class="wrap about-inner">

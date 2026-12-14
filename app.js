@@ -10,13 +10,37 @@ const whatsapp = message => 'https://wa.me/994773413525?text=' + encodeURICompon
 function showLocation({name, phone, address}) {
   $$('[data-city]').forEach(node => node.textContent = name);
   $$('[data-address]').forEach(node => node.textContent = address);
-  $('[data-phone] span').textContent = phone;
+  $$('[data-phone] span').forEach(node => node.textContent = phone);
   $$('[data-phone]').forEach(link => link.href = 'tel:' + phone.replaceAll(' ', ''));
   $$('[data-chat]').forEach(node => node.href = whatsapp(`Salam! ${name} filialından sifariş vermək istəyirəm.`));
   const search = encodeURIComponent('Paşam Dönər, ' + address);
   $$('[data-map]').forEach(node => node.href = 'https://www.google.com/maps/search/?api=1&query=' + search);
 }
 showLocation(branch);
+const share = $('#share');
+share.hidden = !navigator.share && !navigator.clipboard?.writeText;
+let shareTimeout;
+share.onclick = async () => {
+  const url = location.href.split('#')[0];
+  const status = $('#share-status');
+  clearTimeout(shareTimeout);
+  status.textContent = '';
+  if (navigator.share) {
+    try {
+      await navigator.share({title:document.title, url});
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = 'Link kopyalandı';
+  } catch {
+    status.textContent = 'Linki brauzerdən kopyalayın';
+  }
+  shareTimeout = setTimeout(() => status.textContent = '', 3000);
+};
 $$('dialog').forEach(dialog => {
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.onclick = event => {
