@@ -109,15 +109,9 @@ footer{background:var(--brand);color:white}
 .suggestions a{width:84px;flex:none;color:var(--dark);font-weight:750}
 .suggestions a::after{content:'•';float:right;color:var(--brand)}
 .suggestions a:hover,.footer-links a:hover{text-decoration:underline}
-.about-photos{display:grid;gap:18px;width:min(100%,518px);justify-self:center}
+.about-photos{width:min(100%,518px);justify-self:center}
 .store,.store img{display:block;border-radius:22px}
 .store img{width:100%;height:auto;aspect-ratio:1.2;object-fit:cover;object-position:center bottom;box-shadow:0 8px 26px var(--shadow)}
-.about-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:center;mix-blend-mode:multiply;padding-bottom:12px}
-.about-gallery>*{width:100%;height:auto;aspect-ratio:1}
-.about-gallery>:nth-child(even){transform:translateY(12px)}
-.about-gallery span{background:white url("assets/menu-sets-grid.jpg") no-repeat left top / 300% 300%}
-.about-gallery .combo{background-position:right top}
-.about-gallery .kids{background-position:right center}
 .footer-links{justify-content:space-between;flex-wrap:wrap;gap:14px;padding:26px 0 calc(26px + env(safe-area-inset-bottom));font-size:13px}
 .footer-links a{gap:8px}
 .footer-links a:hover{color:white}
