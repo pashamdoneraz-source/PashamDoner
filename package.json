@@ -1,0 +1,6 @@
+{
+  "name": "pasam-doner",
+  "private": true,
+  "scripts": {"start":"node serve.cjs","test":"node --test"},
+  "dependencies": {"@vercel/blob":"2.9.0"}
+}

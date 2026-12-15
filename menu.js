@@ -84,12 +84,12 @@ const menu = [
  ]],
  ['Setlər','sets',[
    ['Ailəvi set',22.90,[[1,'Qarışıq pizza'],[4,'Sadə lahmacun'],[1,'Coca-Cola (1 l)']]],
-   ['Doyumlu set',22,[[4,'Dönər'],[4,'Sadə lahmacun'],[4,'Coca-Cola (0,3 l)']]],
+   ['Doyumlu set',22,[[4,'Dönər'],[4,'Sadə lahmacun'],[4,'Coca-Cola (0,3 l)']],{choice:true}],
    ['Combo Max set',38,[[3,'Toyuq burger'],[3,'Kartof fri'],[1,'Qarışıq pizza'],[3,'Coca-Cola (0,3 l)']]],
    ['Tantuni kombo set',27,[[4,'Tantuni'],[4,'Kartof fri'],[4,'Paket ayran']]],
    ['Dördlü set',24,[[4,'Mərci şorbası'],[4,'Toyuq dönər'],[4,'Paket ayran']]],
    ['Uşaq menyusu',7,[[1,'Nuggets (porsiya)'],[1,'Kartof fri'],[1,'Meyvə şirəsi (çöplü)']]],
-   ['Biznes lunch',5.90,[[1,'Dönər'],[1,'Mərci şorbası'],[1,'Paket ayran']]],
+   ['Biznes lunch',5.90,[[1,'Dönər'],[1,'Mərci şorbası'],[1,'Paket ayran']],{choice:true}],
    ['Biznes lunch (lahmacun)',5.80,[[1,'Sadə lahmacun'],[1,'Mərci şorbası'],[1,'Coca-Cola (0,3 l)']]]
  ]],
  ['Şorbalar','soup',[['Mərci yarım',1.50],['Mərci tam',3],['Toyuq şorbası',4.50],['Tomat şorbası',4.50],['Göbələk şorbası',4.50]]],
@@ -112,3 +112,21 @@ const menu = [
    ['Ice Tea 330 ml (banka)',2.50]
  ]]
 ];
+
+// Convert the original price list once, before any manager edits.
+const categories = menu.map(([title,key]) => ({title:key === 'sets' ? 'Kombo menyular' : title,key}));
+const initialItems = menu.flatMap(([,group,rows]) => rows.map(([title,price,details,meta={}],i) => {
+  const weight = Number(title.match(/ (\d+) qr$/)?.[1] || meta.weight || 0);
+  const name = title.replace(/ \d+ qr$/, '') + (group === 'pizza' ? ' pizza' : '');
+  let options = [['',price]];
+  if (meta.sizes) options = [['Standart',price],...Object.entries(meta.sizes)];
+  if (meta.choice) options = [['Toyuq dönər',price],['Ət dönər',price]];
+  if (group === 'pizza') options = ['Kiçik (28 sm)','Orta (30 sm)','Böyük (32 sm)'].map((label,j)=>[label,price[j]]);
+  return {
+    id:group+'-'+i, group, name, weight, blocked:!!meta.unavailable,
+    details:typeof details === 'string' ? details : '',
+    contents:Array.isArray(details) ? details : [],
+    options:options.map(([label,value],j)=>({id:'v'+j,label,price:value,blocked:value===null}))
+  };
+}));
+if (typeof module !== 'undefined') module.exports = {categories,initialItems};

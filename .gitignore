@@ -5,3 +5,4 @@ Thumbs.db
 .DS_Store
 Pasam-Doner.zip
 node_modules/
+.vercel/
