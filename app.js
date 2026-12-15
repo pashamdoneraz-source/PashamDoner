@@ -254,7 +254,7 @@ function productCards(group) {
           Mövcud deyil
         </span>
       </article>`;
-    const title = html(p.title);
+    const title = html(p.variants ? p.title : p.label);
     const portioned = p.ingredients && p.variants;
     const separatePrice = p.ingredients && !portioned;
     const price = `<strong>${priceText(p.cents)}</strong>`;

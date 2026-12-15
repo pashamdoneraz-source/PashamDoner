@@ -4,8 +4,8 @@ function burgerSet(burger, price) {
 
 const menu = [
  ['Toyuq dönərlər','chicken',[
-   ['Toyuq Dönər Çörək',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez',{sizes:{Orta:3.80,Böyük:4.80}}],
-   ['Toyuq Dönər Lavaş',3.00,'Lavaş arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez',{sizes:{Orta:4.00,Böyük:5.00}}],
+   ['Toyuq Dönər Çörək',2.80,'Çörək arasında toyuq dönər 80 qr, kahı, xiyar, pomidor, mayonez',{label:'Standart'}],
+   ['Toyuq Dönər Lavaş',3.00,'Lavaş arasında toyuq dönər 90 qr, kahı, xiyar, pomidor, mayonez',{label:'Standart'}],
    ['Toyuq Dönər Bastırma 300 qr',3.90,'Çörək içərisində toyuq dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Şaurma 270 qr',3.80,'Çörək/lavaş arasında toyuq dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Toyuq Dönər Tombik 320 qr',4.50,'Çörək arasında toyuq dönər 100 qr, kahı, turşu xiyar, pomidor, mayonez, pendir, fri'],
@@ -22,8 +22,8 @@ const menu = [
    ['Toyuq Dönər İsgəndər 220 qr',11.00,'Tabaqda toyuq dönər 120 qr, üzərində qatıq, suxarı, közlənmiş pomidor və bibər']
  ]],
  ['Ət dönərlər','meat',[
-   ['Ət Dönər Çörək',3.50,'Çörək arasında ət dönər 80 qr, kahı, xiyar, pomidor, mayonez',{weight:250,sizes:{Orta:5.00,Böyük:6.50}}],
-   ['Ət Dönər Lavaş',3.90,'Lavaş arasında ət dönər 90 qr, kahı, xiyar, pomidor, mayonez',{weight:260,sizes:{Orta:5.00,Böyük:7.00}}],
+   ['Ət Dönər Çörək',3.50,'Çörək arasında ət dönər 80 qr, kahı, xiyar, pomidor, mayonez',{weight:250,label:'Standart'}],
+   ['Ət Dönər Lavaş',3.90,'Lavaş arasında ət dönər 90 qr, kahı, xiyar, pomidor, mayonez',{weight:260,label:'Standart'}],
    ['Ət Dönər Bastırma 300 qr',4.50,'Çörək içərisində ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
    ['Ət Dönər Şaurma 270 qr',4.30,'Çörək/lavaş arasında ət dönər 80 qr, kahı, turşu xiyar, pomidor, mayonez'],
    ['Ət Dönər Tombik 320 qr',5.50,'Çörək arasında ət dönər 100 qr, kahı, xiyar, pomidor, mayonez'],
@@ -118,8 +118,7 @@ const categories = menu.map(([title,key]) => ({title:key === 'sets' ? 'Kombo men
 const initialItems = menu.flatMap(([,group,rows]) => rows.map(([title,price,details,meta={}],i) => {
   const weight = Number(title.match(/ (\d+) qr$/)?.[1] || meta.weight || 0);
   const name = title.replace(/ \d+ qr$/, '') + (group === 'pizza' ? ' pizza' : '');
-  let options = [['',price]];
-  if (meta.sizes) options = [['Standart',price],...Object.entries(meta.sizes)];
+  let options = [[meta.label||'',price]];
   if (meta.choice) options = [['Toyuq dönər',price],['Ət dönər',price]];
   if (group === 'pizza') options = ['Kiçik (28 sm)','Orta (30 sm)','Böyük (32 sm)'].map((label,j)=>[label,price[j]]);
   return {
