@@ -2,6 +2,27 @@
 const $=s=>document.querySelector(s);
 const login=$('#login'),desk=$('#desk'),editor=$('#editor'),edit=$('#edit');
 let catalog,editing,toastTimer;
+for(const input of document.querySelectorAll('input[type=password]')){
+  const field=document.createElement('div');
+  field.className='password-field';
+  const label=input.closest('label');
+  label.before(field);
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  input.id=input.form.id+'-'+input.name;
+  toggle.setAttribute('aria-controls',input.id);
+  toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>';
+  field.append(label,toggle);
+  function reveal(visible){
+    input.type=visible?'text':'password';
+    toggle.title=visible?'Şifrəni gizlət':'Şifrəni göstər';
+    toggle.setAttribute('aria-label',toggle.title);
+  }
+  reveal(false);
+  toggle.onclick=()=>reveal(input.type==='password');
+  input.form.addEventListener('reset',()=>reveal(false));
+}
+$('#change').addEventListener('close',()=>$('#reset').reset());
 function notify(message){
   clearTimeout(toastTimer);
   $('#toast').textContent=message;

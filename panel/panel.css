@@ -34,6 +34,13 @@ label{font-size:13px;font-weight:650;min-width:0}
 #login{max-width:410px;margin:10vh auto 0;text-align:center;padding:32px}
 #login img{width:min(80%,190px);margin:0 auto 12px}
 #login label{text-align:left}
+.password-field{position:relative;text-align:left;min-width:0}
+.password-field label{display:block}
+.password-field label input:not([type=checkbox]){padding-right:48px}
+.password-field button{position:absolute;bottom:1px;right:1px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;color:var(--deep);background:transparent}
+.password-field button:hover{background:#fff4ef}
+.password-field svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-field:has(input[type=password]) .slash{display:none}
 form{display:grid;gap:14px}
 .bar,.product{justify-content:space-between}
 .bar small{display:inline;font-size:15px}
