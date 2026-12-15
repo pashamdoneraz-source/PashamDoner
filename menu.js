@@ -52,11 +52,11 @@ const menu = [
    ['Paşam',[11.00,15.00,null]]
  ]],
  ['Pidelər','pide',[
-   ['Pide Pendirli 260 qr',6.00,'Sadə xəmir üzərində pendir'],
-   ['Pide Toyuqlu 290 qr',6.00,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
-   ['Pide Qiyməli 230 qr',6.00,'Sadə xəmir üzərində qiymə 100 qr'],
+   ['Pide Pendirli 260 qr',6.50,'Sadə xəmir üzərində pendir'],
+   ['Pide Toyuqlu 290 qr',6.70,'Sadə xəmir üzərində toyuq 90 qr, pendir'],
+   ['Pide Qiyməli 230 qr',6.80,'Sadə xəmir üzərində qiymə 100 qr'],
    ['Pide Sucuklu 280 qr',8.00,'Sadə xəmir üzərində sucuk, pendir'],
-   ['Pide Paşam 380 qr',8.00,'Sadə xəmir üzərində kolbasa, sosis, bibər, pomidor, göbələk, zeytun, pendir'],
+   ['Pide Paşam 380 qr',8.50,'Sadə xəmir üzərində kolbasa, sosis, bibər, pomidor, göbələk, zeytun, pendir'],
    ['Pide Qapalı 340 qr',9.00,'Sadə xəmir üzərində pomidor, bibər, ət 40 qr, pendir']
  ]],
  ['Burgerlər','burger',[
