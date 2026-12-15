@@ -49,67 +49,38 @@ $$('dialog').forEach(dialog => {
   };
 });
 
-const pizzaSizes = ['Kiçik (28 sm)','Orta (30 sm)','Böyük (32 sm)'];
-const groups = menu.map(([title, key, rows], category) => {
-  const options = rows.flatMap(row => {
-    const [name, price] = row;
-    if (key === 'pizza') {
-      return pizzaSizes.map((size, i) => [name + ' pizza — ' + size.toLocaleLowerCase('az'), price[i]]);
-    }
-    return [row];
-  });
-  const products = options.map(([name, price, details, {unavailable = false} = {}], item) => ({
-    category, item, label:name, name, unavailable:unavailable || price == null,
-    cents:price == null ? null : Math.round(price * 100),
-    contents:Array.isArray(details) ? details : null,
-    ingredients:typeof details === 'string' ? details : ''
-  }));
-  // Variants share a card but retain distinct basket identifiers.
-  options.forEach(([, , , {weight, sizes} = {}], item) => {
-    if (!sizes) return;
-    const base = products[item];
-    const title = base.name;
-    const standard = weight == null ? 'Standart' : `Standart (${weight} qr)`;
-    base.name = base.label = `${title} — ${standard}`;
-    const variants = [[standard, item]];
-    for (const [size, price] of Object.entries(sizes)) {
-      const name = `${title} — ${size}`;
-      const id = products.length;
-      variants.push([size, id]);
-      products.push({...base, item:id, name, label:name, variantOnly:true,
-        cents:Math.round(price * 100), ingredients:base.ingredients.replace(/ \d+ qr/g, '')});
-    }
-    base.variants = variants;
-  });
-  if (key === 'pizza') {
-    products.forEach((p, i) => {
-      p.size = pizzaSizes[i % pizzaSizes.length];
-      if (i % pizzaSizes.length) p.variantOnly = true;
-      else p.variants = pizzaSizes.map((size, offset) => [size, i + offset]);
-    });
-  }
-  if (key === 'burger') {
-    const sets = products.filter(p => p.contents);
-    if (sets.length) sets[0].sectionTitle = 'Burger setlər';
-    for (const set of sets) set.ingredients = set.contents.map(([,food]) => food).join(', ');
-  }
-  if (key === 'sets') {
-    for (const item of [1,6]) {
-      const p = products[item];
-      p.variants = [['Toyuq dönər',item],['Ət dönər',products.length]];
-      const beef = {...p, item:products.length, variantOnly:true};
-      products.push(beef);
-      for (const [variant, id] of p.variants) {
-        const choice = products[id];
-        choice.contents = choice.contents.map(([count, food]) =>
-          [count, food === 'Dönər' ? variant : food]);
-        choice.label = choice.name + ' (' + variant.toLocaleLowerCase('az') + ')';
-      }
-    }
-  }
-  return {title:key === 'sets' ? 'Kombo menyular' : title, key, products};
-});
+const html = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const groups = categories.map(g=>({...g,products:[]}));
 const ordered = [0,1,4,2,3,5,7,6,8].map(i => groups[i]);
+function buildProducts(items) {
+  groups.forEach(({key},category)=>{
+    const products=[];
+    const rows=items.filter(p=>p.group===key);
+    if(key==='burger') rows.sort((a,b)=>Number(!!a.contents.length)-Number(!!b.contents.length));
+    let firstSet=true;
+    for(const row of rows){
+      const isSet=row.contents.length>0;
+      const title=row.name+(row.weight&&!row.options[0].label?' '+row.weight+' qr':'');
+      const choices=row.options.map((v,i)=>{
+        const option=v.label+(row.weight&&v.label&&i===0?' ('+row.weight+' qr)':'');
+        const contents=isSet?row.contents.map(([n,food])=>[n,food==='Dönər'&&v.label?v.label:food]):null;
+        const label=option?title+' — '+option:title;
+        const product={category,item:products.length,uid:row.id+'/'+v.id,title,label,name:label,
+          size:key==='pizza'?option:null,cents:v.price===null?null:Math.round(v.price*100),
+          unavailable:row.blocked||v.blocked||v.price===null,variantOnly:true,contents,
+          ingredients:row.details || (key==='burger'&&isSet ? contents.map(([,food])=>food).join(', '):'')};
+        if(i && ['chicken','meat'].includes(key)) product.ingredients=product.ingredients.replace(/ \d+ qr/g,'');
+        products.push(product);
+        return [option,product.item];
+      });
+      const chosen=products[(choices.find(([,j])=>!products[j].unavailable)||choices[0])[1]];
+      chosen.variantOnly=false;
+      if(choices.length>1) for(const [,j] of choices) products[j].variants=choices;
+      if(key==='burger'&&isSet&&firstSet){chosen.sectionTitle='Burger setlər';firstSet=false}
+    }
+    groups[category].products=products;
+  });
+}
 const getProduct = row => groups[row.category]?.products[row.item];
 
 const icons = {
@@ -127,13 +98,16 @@ function renderMenu() {
   const nav = $('#categories');
   nav.innerHTML = ordered.map(({key,title}) =>
     `<a href="#menu/${key}"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="${icons[key]}"/></svg>${title}</a>`).join('');
-  $('#grid').innerHTML = ordered.map(group => `
+  function fillGrid() {
+    $('#grid').innerHTML = ordered.map(group => `
     <section id="menu/${group.key}" aria-labelledby="heading-${group.key}">
       <h2 id="heading-${group.key}">${group.title}</h2>
       <div class="products">${productCards(group)}</div>
     </section>`).join('');
 
-  const sections = [...$$('#grid section')];
+    return [...$$('#grid section')];
+  }
+  let sections = fillGrid();
   const links = [...nav.children];
   const home = $('#home');
   const menuPage = $('#menu');
@@ -168,6 +142,10 @@ function renderMenu() {
     else window.scrollTo(0, 0);
     followScroll();
   }
+  redraw = () => {
+    sections=fillGrid();
+    followScroll();
+  };
   window.addEventListener('hashchange', showPage);
   window.addEventListener('scroll', followScroll, {passive:true});
   window.addEventListener('resize', () => {
@@ -183,13 +161,13 @@ function variantPicker(p, title, selected = p.item, scope = 'card') {
   const selectedLabel = p.variants.find(([,id]) => id === selected)[0];
   return `<div class="variant">
     <button type="button" class="choice" aria-haspopup="listbox" aria-controls="${name}" aria-expanded="false">
-      <span>${selectedLabel}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+      <span>${html(selectedLabel)}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
     </button>
-    <div class="options" role="listbox" id="${name}" aria-label="${title} — seçim" hidden>
+    <div class="options" role="listbox" id="${name}" aria-label="${html(title)} — seçim" hidden>
       ${p.variants.map(([label,id]) => {
         const blocked = groups[p.category].products[id].unavailable;
         return `<button type="button" role="option" tabindex="-1" data-value="${id}" aria-selected="${id===selected}" ${blocked ? 'disabled aria-disabled="true"' : ''}>
-          <span>${label}</span>
+          <span>${html(label)}</span>
           ${blocked ? '<small>Mövcud deyil</small>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.4 3.4L13 5"/></svg>'}
         </button>`;
       }).join('')}
@@ -261,7 +239,7 @@ document.addEventListener('keydown', e => {
 });
 
 function removeButton(label, hidden = false) {
-  return `<button type="button" class="remove-item" data-step="remove" aria-label="Sil — ${label}" ${hidden ? 'hidden' : ''}>
+  return `<button type="button" class="remove-item" data-step="remove" aria-label="Sil — ${html(label)}" ${hidden ? 'hidden' : ''}>
     <svg aria-hidden="true"><use href="#trash"/></svg>Sil
   </button>`;
 }
@@ -270,13 +248,13 @@ function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
     if (p.unavailable) return `
       <article class="product unavailable" data-category="${p.category}" data-item="${p.item}" aria-disabled="true">
-        <div><h3>${p.label}</h3><strong>${priceText(p.cents)}</strong></div>
+        <div><h3>${html(p.title)}</h3><strong>${p.cents==null?'':priceText(p.cents)}</strong></div>
         <span class="stock-status">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
           Mövcud deyil
         </span>
       </article>`;
-    const title = !p.variants ? p.label : p.label.split(' — ')[0].split(' (')[0];
+    const title = html(p.title);
     const portioned = p.ingredients && p.variants;
     const separatePrice = p.ingredients && !portioned;
     const price = `<strong>${priceText(p.cents)}</strong>`;
@@ -285,7 +263,7 @@ function productCards(group) {
     <article class="product${portioned ? ' portioned' : separatePrice ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
       <button class="open" aria-haspopup="dialog">
         <h3>${title.replace(/(\d+) qr$/, '<span class="weight">$1 qr</span>')}</h3>
-        ${p.ingredients ? `<span class="ingredients">${p.ingredients}</span>` : ''}
+        ${p.ingredients ? `<span class="ingredients">${html(p.ingredients)}</span>` : ''}
         ${separatePrice ? '' : price}
       </button>
       ${separatePrice ? price : ''}
@@ -370,6 +348,7 @@ function showProduct(p) {
       list.append(row);
     }
     description.replaceChildren(list);
+    if(p.ingredients && p.ingredients!==p.contents.map(([,food])=>food).join(', ')) description.prepend(p.ingredients);
     return;
   }
   description.textContent = p.ingredients || p.size || p.name + ' — 1 ' + (p.category === 8 ? 'ədəd' : 'porsiya') + '.';
@@ -412,12 +391,12 @@ function updateCart() {
   $('#items').innerHTML = cart.map((row, index) => {
     const product = getProduct(row);
     const {label,cents} = product;
-    return `<article><div class="item-copy"><b>${label}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
+    return `<article><div class="item-copy"><b>${html(label)}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
       <strong>${priceText(cents*row.quantity)}</strong>
       <div class="qty" data-index="${index}">
         ${removeButton(label)}
-        <button data-step="-1" aria-label="${label} sayını azalt">−</button>${row.quantity}
-        <button data-step="1" aria-label="${label} sayını artır">+</button>
+        <button data-step="-1" aria-label="${html(label)} sayını azalt">−</button>${row.quantity}
+        <button data-step="1" aria-label="${html(label)} sayını artır">+</button>
       </div></article>`;
   }).join('') || '<p>Səbətiniz boşdur. <a href="#menu">Menyuya bax →</a></p>';
 }
@@ -455,7 +434,7 @@ form.addEventListener('change', event => {
   if (event.target.name === 'fulfillment') updateFulfillment();
 });
 form.oninput = e => e.target.setCustomValidity('');
-form.onsubmit = event => {
+form.onsubmit = async event => {
   event.preventDefault();
   if (!cart.length) return;
   const data = Object.fromEntries(new FormData(form));
@@ -466,6 +445,11 @@ form.onsubmit = event => {
     if (key === 'phone' && !/^\d{7,15}$/.test(data.phone.replace(/\D/g,''))) field.setCustomValidity('Telefon nömrənizi yoxlayın.');
     if (!field.reportValidity()) return;
   }
+  const submit = form.querySelector('[type=submit]');
+  submit.disabled=true;
+  const ready=await refresh();
+  submit.disabled=false;
+  if(!ready || !cart.length || !$('#basket').open) return;
   const lines = cart.map(row => {
     const {name,cents,contents} = getProduct(row);
     const items = contents ? ' — ' + contents.map(([count, food]) => count + ' × ' + food).join(', ') : '';
@@ -480,9 +464,87 @@ form.onsubmit = event => {
     ...(data.fulfillment === 'delivery' ? ['Ünvan: ' + data.address.trim()] : [])
   ];
   if (data.note.trim()) message.push('Qeyd: ' + data.note.trim());
-  window.open(whatsapp(message.join('\n')), '_blank', 'noopener,noreferrer');
+  location.assign(whatsapp(message.join('\n')));
 };
+
+let redraw, version, loading;
+function refresh(){
+  if(loading) return loading;
+  loading=(async()=>{
+    try {
+      const response=await fetch('/api/menu',{cache:'no-store',signal:AbortSignal.timeout?.(12000)});
+      if(!response.ok) throw Error();
+      const data=await response.json();
+      $('#load-error').hidden=$('#order-error').hidden=true;
+      if(version===data.version) return true;
+      const prior=cart.map(row=>({...getProduct(row),quantity:row.quantity}));
+      $('#product').close();
+      buildProducts(data.items);
+      const current=groups.flatMap(g=>g.products);
+      cart.length=0;
+      for(const previous of prior){
+        const p=current.find(p=>p.uid===previous.uid);
+        if(p&&!p.unavailable) cart.push({category:p.category,item:p.item,quantity:previous.quantity});
+      }
+      version=data.version;
+      redraw();
+      updateCart();
+      if(prior.some(old=>{
+        const p=current.find(item=>item.uid===old.uid);
+        return !p||p.unavailable||p.cents!==old.cents||p.label!==old.label||p.ingredients!==old.ingredients||
+          JSON.stringify(p.contents)!==JSON.stringify(old.contents);
+      })){
+        $('#order-error').textContent='Menyu yeniləndi. Səbəti və qiymətləri yenidən yoxlayın. Mövcud olmayan məhsullar çıxarıldı.';
+        $('#order-error').hidden=false;
+        if(!$('#basket').open) $('#basket').showModal();
+        return false;
+      }
+      if(location.hash.startsWith('#menu/')&&!prior.length) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      return true;
+    } catch {
+      $('#load-error').hidden=false;
+      $('#order-error').textContent='Menyunu yoxlamaq mümkün olmadı. Yenidən cəhd edin.';
+      $('#order-error').hidden=false;
+      return false;
+    } finally {
+      $('#loading').hidden=true;
+      loading=null;
+    }
+  })();
+  return loading;
+}
 renderMenu();
 updateCart();
+$('#retry').onclick=refresh;
+refresh();
+window.addEventListener('hashchange',()=>{if(location.hash==='#menu') refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh()});
+setInterval(()=>{if(!document.hidden&&!$('#menu').hidden) refresh()},60000);
+
+const feedback=$('#feedback');
+const note=$('#note');
+$$('[data-feedback]').forEach(b=>b.onclick=()=>{
+  $('#response').textContent='';
+  note.hidden=false;
+  feedback.showModal();
+});
+note.onsubmit=async e=>{
+  e.preventDefault();
+  const send=$('#send-note');
+  send.disabled=true;
+  const status=$('#response');
+  status.textContent='Göndərilir…';
+  try{
+    const body=Object.fromEntries(new FormData(note));
+    const r=await fetch('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...body,stars:Number(body.stars),action:'feedback'})});
+    const data=await r.json();
+    if(!r.ok){status.textContent=data.error;return}
+    note.reset();
+    note.hidden=true;
+    status.textContent='Təşəkkür edirik! Rəyiniz rəhbərliyə göndərildi.';
+  }catch{status.textContent='Rəy göndərilmədi. Yenidən cəhd edin.'}
+  finally{send.disabled=false}
+};
 
 

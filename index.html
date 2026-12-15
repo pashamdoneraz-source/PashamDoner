@@ -9,9 +9,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=17">
-  <script src="menu.js?v=21" defer></script>
-  <script src="app.js?v=20" defer></script>
+  <link rel="stylesheet" href="style.css?v=18">
+  <script src="menu.js?v=22" defer></script>
+  <script src="app.js?v=21" defer></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -56,7 +56,10 @@
           <a href="https://www.instagram.com/pashamdoner/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#ig"/></svg>Instagram</a>
         </div>
       </section>
-      <a class="about-link" href="#haqqimizda">Haqqımızda<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
+      <div class="profile-links">
+        <button type="button" data-feedback>☆ Rəy bildir</button>
+        <a class="about-link" href="#haqqimizda">Haqqımızda<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
+      </div>
     </div>
   </section>
   <section class="about" id="haqqimizda" aria-labelledby="about-title">
@@ -107,12 +110,33 @@
 <nav aria-label="Menyu kateqoriyaları">
   <div id="categories" class="wrap"></div>
 </nav>
+<p id="loading" role="status">Menyu yüklənir…</p>
+<p id="load-error" role="alert" hidden>Menyu yenilənmədi. <button id="retry">Yenidən yoxla</button></p>
 <main id="grid" class="wrap" aria-label="Menyu"></main>
+<button type="button" data-feedback>☆ Rəy bildir</button>
 <button class="pill floating" hidden aria-haspopup="dialog" aria-controls="basket">
   <svg><use href="#cart"/></svg><b id="count"></b>
   <span>Səbətə bax</span><strong id="subtotal" aria-live="polite"></strong>
 </button>
 </div>
+<dialog id="feedback" aria-labelledby="feedback-title">
+  <button class="close" aria-label="Bağla">×</button>
+  <h2 id="feedback-title">Rəy bildir</h2>
+  <form id="note">
+    <p>Rəyinizi yalnız restoran rəhbərliyi görəcək. Şəxsi məlumatlarınızı yazmayın.</p>
+    <fieldset><legend>Qiymətiniz</legend>
+      <label><input type="radio" name="stars" value="1" required aria-label="1 ulduz"><span aria-hidden="true">★</span></label>
+      <label><input type="radio" name="stars" value="2" required aria-label="2 ulduz"><span aria-hidden="true">★</span></label>
+      <label><input type="radio" name="stars" value="3" required aria-label="3 ulduz"><span aria-hidden="true">★</span></label>
+      <label><input type="radio" name="stars" value="4" required aria-label="4 ulduz"><span aria-hidden="true">★</span></label>
+      <label><input type="radio" name="stars" value="5" required aria-label="5 ulduz"><span aria-hidden="true">★</span></label>
+    </fieldset>
+    <label>Adınız (istəyə bağlı)<input name="name" maxlength="50" autocomplete="off"></label>
+    <label>Rəyiniz<textarea name="text" required minlength="2" maxlength="900" rows="4" placeholder="Yemək və xidmət necə idi?"></textarea></label>
+    <button type="submit" id="send-note" class="pill">Rəyi göndər</button>
+  </form>
+  <p id="response" role="status"></p>
+</dialog>
 <dialog id="product" aria-labelledby="product-name">
   <button class="close" aria-label="Bağla">×</button>
   <h2><span id="product-name"></span> <span id="product-price"></span></h2>
@@ -126,6 +150,7 @@
 <dialog id="basket" aria-labelledby="cart-title">
   <button class="close" aria-label="Səbəti bağla">×</button>
   <h2 id="cart-title">Səbətim</h2>
+  <p id="order-error" role="alert" hidden></p>
   <div id="items"></div>
   <div id="total">Yekun <strong></strong></div>
   <form id="checkout">

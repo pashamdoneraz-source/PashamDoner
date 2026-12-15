@@ -294,6 +294,21 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
 .social-links a{justify-content:center;background:var(--wash);color:var(--dark);font-weight:650;font-size:14px;padding:13px 4px;border-radius:14px}
 .social-links a:hover{background:var(--tint)}
 .about-link{width:fit-content;margin:12px auto 0;padding:12px;font-size:14px;font-weight:650;color:var(--dark);gap:6px}
+.profile-links{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.profile-links .about-link{margin:0}
+[data-feedback],#retry{font-weight:650;font-size:14px;color:var(--dark);padding:12px}
+#menu>[data-feedback]{display:block;margin:18px auto}
+[data-feedback]:hover,#retry:hover{text-decoration:underline}
+#loading,#load-error{text-align:center;padding:14px}
+#order-error,#response:not(:empty){padding:12px;margin-top:10px;background:var(--wash);font-size:14px;border-radius:12px}
+#note{display:grid;gap:14px;font-size:14px}
+#note fieldset{display:flex;margin:0;border:none;padding:0;min-width:0}
+#note fieldset label{position:relative;cursor:pointer;color:#d7cbc7;font-size:34px;width:44px;text-align:center}
+#note input[type=radio]{position:absolute;opacity:0;inset:0;cursor:pointer;height:100%;margin:0}
+#note label:has(input:checked),#note label:has(~ label input:checked){color:var(--brand)}
+#note label:has(input:focus-visible){outline:2px solid var(--dark)}
+#note label{min-width:0}
+#grid h3,.ingredients,#product-name{overflow-wrap:anywhere}
 @media(max-width:560px){
  .cover-tools{padding:calc(16px + env(safe-area-inset-top)) 16px 0}
  .cover-tools a{font-size:13px;padding-inline:12px}

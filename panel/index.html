@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Paşam Dönər · İdarəetmə</title>
+<link rel="icon" href="/assets/pasam-chef.svg">
+<link rel="stylesheet" href="/panel/panel.css">
+<script defer src="/menu.js?v=22"></script>
+<script defer src="/panel/panel.js"></script>
+</head>
+<body>
+<main>
+  <form id="login" class="box">
+    <img src="/assets/pasam-fast-food.svg" alt="Paşam Dönər">
+    <h1>İdarəetmə paneli</h1>
+    <p>Masazır filialı</p>
+    <label>Şifrə<input type="password" name="password" required autocomplete="current-password" maxlength="128"></label>
+    <button class="primary">Daxil ol</button>
+    <p role="alert"></p>
+  </form>
+  <section hidden id="desk">
+    <header><img src="/assets/pasam-fast-food.svg" alt="Paşam Dönər"><div><strong>Masazır</strong><small>İdarəetmə paneli</small></div>
+      <button id="password">Şifrəni dəyiş</button><button id="logout">Çıxış</button>
+    </header>
+    <nav><button id="products" aria-pressed="true">Menyu</button><button id="reviews" aria-pressed="false">Rəylər</button><a href="/" target="_blank" rel="noopener">Sayta bax ↗</a></nav>
+    <p id="first" hidden>İlk giriş şifrəsini “Şifrəni dəyiş” düyməsi ilə yeniləyin.</p>
+    <p role="alert"></p>
+    <section id="catalog">
+      <div class="bar"><h1>Məhsullar <small id="count"></small></h1><button class="primary" id="new">＋ Məhsul əlavə et</button></div>
+      <div class="bar filters">
+        <input type="search" id="search" placeholder="Məhsul axtar" aria-label="Məhsul axtar">
+        <select id="category" aria-label="Kateqoriya"><option value="">Bütün kateqoriyalar</option></select>
+        <select id="stock" aria-label="Satış vəziyyəti"><option value="">Hamısı</option><option value="open">Satışda</option><option value="blocked">Bloklanıb</option></select>
+      </div>
+      <div id="list"></div>
+    </section>
+    <section id="inbox" hidden>
+      <div class="bar"><h1>Özəl rəylər</h1><button id="refresh">Yenilə</button></div>
+      <p>Rəylər müştərilərə göstərilmir.</p><div id="messages"></div>
+    </section>
+  </section>
+</main>
+<dialog id="edit">
+  <form id="editor">
+    <div class="bar"><h2 id="heading"></h2><button type="button" data-close aria-label="Bağla">×</button></div>
+    <div class="pair"><label>Ad<input name="name" maxlength="100" required></label><label>Kateqoriya<select name="group"></select></label></div>
+    <div class="pair"><label>Çəki (qr, istəyə bağlı)<input name="weight" type="number" min="1" max="99999"></label>
+    <label class="check"><input type="checkbox" name="blocked"> Satışı blokla</label></div>
+    <label>Tərkib və təsvir<textarea name="details" rows="3" maxlength="600"></textarea></label>
+    <h3>Qiymət və seçimlər</h3><p>Tək qiymət üçün seçim adını boş saxlayın. Bloklanmış seçimləri sifariş etmək olmur.</p>
+    <div id="variants"></div><button type="button" id="add-option">＋ Seçim əlavə et</button>
+    <h3>Setə daxil olanlar</h3><div id="foods"></div>
+    <button type="button" id="add-food">＋ Tərkib əlavə et</button>
+    <p role="alert"></p>
+    <div class="bar save"><button type="button" class="danger" id="delete">Sil</button><button class="primary" type="submit">Yadda saxla</button></div>
+  </form>
+</dialog>
+<dialog id="change">
+  <form id="reset">
+    <div class="bar"><h2>Şifrəni dəyiş</h2><button type="button" data-close aria-label="Bağla">×</button></div>
+    <label>Hazırkı şifrə<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+    <label>Yeni şifrə (ən azı 12 simvol)<input type="password" name="fresh" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <label>Yeni şifrəni təkrarlayın<input type="password" name="repeat" required maxlength="128" autocomplete="new-password"></label>
+    <p role="alert"></p><button class="primary">Yadda saxla</button>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

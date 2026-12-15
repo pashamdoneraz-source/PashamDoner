@@ -1,0 +1,239 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const login=$('#login'),desk=$('#desk'),editor=$('#editor'),edit=$('#edit');
+let catalog,editing,toastTimer;
+function notify(message){
+  clearTimeout(toastTimer);
+  $('#toast').textContent=message;
+  toastTimer=setTimeout(()=>$('#toast').textContent='',3000);
+}
+function signedOut(){
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  desk.hidden=true;
+  login.hidden=false;
+  $('#messages').replaceChildren();
+  $('#list').replaceChildren();
+  catalog=null;
+  login.reset();
+  $('#reset').reset();
+}
+async function request(action,fields={}){
+  const response=await fetch('/api/menu',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})}:{cache:'no-store'});
+  if(response.status===401 && action!=='password' && action!=='session') signedOut();
+  const data=await response.json();
+  if(!response.ok) throw Error(data.error||'Əməliyyat baş tutmadı.');
+  return data;
+}
+async function run(job,button){
+  const scope=()=>document.querySelector('dialog[open] [role=alert]')||(desk.hidden?login:desk).querySelector('[role=alert]');
+  scope().textContent='';
+  if(button) button.disabled=true;
+  try {await job()}
+  catch(e){scope().textContent=e.message||'Əlaqə xətası.'}
+  finally{if(button) button.disabled=false}
+}
+function submit(form,job){
+  form.onsubmit=e=>{e.preventDefault();run(()=>job(Object.fromEntries(new FormData(form))),e.submitter)};
+}
+function showMenu(){
+  $('#catalog').hidden=false;
+  $('#inbox').hidden=true;
+  $('#reviews').setAttribute('aria-pressed',false);
+  $('#products').setAttribute('aria-pressed',true);
+  draw();
+}
+async function enter(){
+  const session=await request('session');
+  catalog=await request();
+  $('#first').hidden=!session.first;
+  login.hidden=true;
+  desk.hidden=false;
+  showMenu();
+}
+submit(login,async fields=>{
+  await request('login',fields);
+  login.reset();
+  await enter();
+});
+$('#logout').onclick=()=>run(async()=>{await request('logout');signedOut()});
+$('#password').onclick=()=>{$('#reset').reset();$('#change').showModal()};
+submit($('#reset'),async ({password,fresh,repeat})=>{
+  if(fresh!==repeat) throw Error('Şifrələr eyni deyil.');
+  await request('password',{password,fresh});
+  $('#reset').reset();
+  $('#change').close();
+  $('#first').hidden=true;
+  notify('Şifrə dəyişdirildi');
+});
+for(const b of document.querySelectorAll('[data-close]')) b.onclick=()=>b.closest('dialog').close();
+for(const {title,key} of categories){
+  $('#category').add(new Option(title,key));
+  editor.elements.group.add(new Option(title,key));
+}
+const node=(tag,text='',cls='')=>{
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=cls;
+  return el;
+};
+function button(text,job,cls=''){
+  const b=node('button',text,cls);
+  b.type='button';
+  b.onclick=()=>run(job,b);
+  return b;
+}
+const blocked=p=>p.blocked||p.options.every(v=>v.blocked);
+const price=v=>v.price===null?'—':v.price.toFixed(2)+' ₼';
+async function commit(action,fields){
+  catalog=await request(action,{...fields,version:catalog.version});
+  edit.close();
+  draw();
+  notify('Menyu yeniləndi');
+}
+function draw(){
+  const list=$('#list');
+  list.replaceChildren();
+  const group=$('#category').value, stock=$('#stock').value;
+  const term=$('#search').value.trim().toLocaleLowerCase('az');
+  let count=0;
+  for(const {key,title} of categories){
+    if(group&&group!==key) continue;
+    const rows=catalog.items.filter(p=>p.group===key);
+    const section=node('section','','box');
+    rows.forEach((p,i)=>{
+      if(term&&!p.name.toLocaleLowerCase('az').includes(term)) return;
+      const off=blocked(p);
+      if(stock&&off!==(stock==='blocked')) return;
+      if(!section.childElementCount) section.append(node('h2',title));
+      count++;
+      const row=node('article','','product');
+      const label=node('div');
+      label.append(node('strong',p.name+(p.weight?' · '+p.weight+' qr':'')));
+      const costs=p.options.map(v=>(v.label?v.label+' ':'')+price(v)+(v.blocked?' (blok)':'')).join('  /  ');
+      label.append(node('small',costs));
+      const tools=node('div','','tools');
+      if(!term&&!stock){
+        for(const step of [-1,1]){
+          const b=button(step===-1?'↑':'↓',()=>commit('move',{id:p.id,target:rows[i+step].id}),'move');
+          b.title=step===-1?'Yuxarı':'Aşağı';
+          b.disabled=!rows[i+step];
+          tools.append(b);
+        }
+      }
+      const toggle=button(off?'Bloku aç':'Blokla',()=>{
+        if(off&&p.options.every(v=>v.blocked)){openEditor(p);return}
+        return commit('edit',{id:p.id,item:{...p,blocked:!p.blocked}});
+      },off?'danger':'');
+      tools.append(toggle,button('Düzəlt',()=>openEditor(p),'edit'));
+      row.append(label,tools);
+      if(off) row.classList.add('off');
+      section.append(row);
+    });
+    if(section.childElementCount) list.append(section);
+  }
+  $('#count').textContent=count;
+  if(!count) list.append(node('p','Məhsul tapılmadı.'));
+}
+for(const selector of ['#search','#category','#stock']) $(selector).oninput=draw;
+$('#products').onclick=()=>run(async()=>{catalog=await request();showMenu()});
+function addVariant(v={id:crypto.randomUUID(),label:'',price:null}){
+  const line=node('div','','variant');
+  line.dataset.id=v.id;
+  line.innerHTML='<label>Seçim adı<input maxlength="50" placeholder="Məs. Orta"></label><label>Qiymət ₼<input type="number" step="0.01" min="0.01" max="99999.99" inputmode="decimal"></label><label class="check"><input type="checkbox"> Blok</label>';
+  const [name,price,block]=line.querySelectorAll('input');
+  name.value=v.label;
+  price.value=v.price??'';
+  block.checked=!!v.blocked;
+  block.onchange=()=>price.required=!block.checked;
+  block.onchange();
+  const remove=button('×',()=>{line.remove();optionRules()});
+  remove.setAttribute('aria-label','Seçimi sil');
+  line.append(remove);
+  $('#variants').append(line);
+  optionRules();
+}
+function optionRules(){
+  const lines=$('#variants').children;
+  for(const line of lines){
+    line.querySelector('input').required=lines.length>1;
+    line.querySelector('button').disabled=lines.length===1;
+  }
+  $('#add-option').disabled=lines.length>=20;
+}
+function addFood([count,food]=[1,'']){
+  const line=node('div','','food');
+  line.innerHTML='<label>Ədəd<input type="number" min="1" max="999" required></label><label>Məhsul<input required maxlength="100"></label>';
+  const [qty,name]=line.querySelectorAll('input');
+  qty.value=count;
+  name.value=food;
+  const remove=button('×',()=>line.remove());
+  remove.setAttribute('aria-label','Tərkibdən sil');
+  line.append(remove);
+  $('#foods').append(line);
+}
+$('#add-food').onclick=()=>addFood();
+$('#add-option').onclick=()=>addVariant();
+function openEditor(p){
+  editing=p;
+  editor.reset();
+  editor.querySelector('[role=alert]').textContent='';
+  $('#heading').textContent=p?'Məhsulu düzəlt':'Yeni məhsul';
+  $('#delete').hidden=!p;
+  const fields=editor.elements;
+  fields.group.value=p?.group||$('#category').value||categories[0].key;
+  fields.namedItem('name').value=p?.name||'';
+  fields.weight.value=p?.weight||'';
+  fields.details.value=p?.details||'';
+  fields.blocked.checked=!!p?.blocked;
+  $('#variants').replaceChildren();
+  $('#foods').replaceChildren();
+  if(p){p.options.forEach(addVariant);p.contents.forEach(addFood)}
+  else addVariant();
+  edit.showModal();
+  edit.scrollTop=0;
+}
+$('#new').onclick=()=>openEditor();
+$('#delete').onclick=()=>{if(confirm('“'+editing.name+'” menyudan silinsin?'))run(()=>commit('delete',{id:editing.id}),$('#delete'))};
+submit(editor,async fields=>{
+  const options=Array.from($('#variants').children,line=>{
+    const [name,cost,block]=line.querySelectorAll('input');
+    return {id:line.dataset.id,label:name.value.trim(),price:cost.value?Number(cost.value):null,blocked:block.checked};
+  });
+  if(new Set(options.map(o=>o.label)).size!==options.length) throw Error('Seçim adları fərqli olmalıdır.');
+  const contents=Array.from($('#foods').children,line=>{
+    const [qty,name]=line.querySelectorAll('input');
+    return [Number(qty.value),name.value];
+  });
+  const item={...fields,weight:Number(fields.weight),blocked:!!fields.blocked,options,contents};
+  if(!editing||editing.group!==item.group){
+    $('#category').value=item.group;
+    $('#stock').value=$('#search').value='';
+  }
+  await commit(editing?'edit':'create',{id:editing?.id,item});
+});
+function messages({entries}){
+  const list=$('#messages');
+  list.replaceChildren();
+  if(!entries.length) list.append(node('p','Hələ rəy yoxdur.','box'));
+  for(const note of entries){
+    const article=node('article','','box');
+    const top=node('div','','bar');
+    top.append(node('strong',note.name||'Qonaq'),node('b','★'.repeat(note.stars)));
+    const date=new Date(note.time).toLocaleString('az-AZ',{timeZone:'Asia/Baku'});
+    const remove=button('Sil',async()=>{
+      if(confirm('Rəy silinsin?')) messages(await request('discard',{id:note.id}));
+    },'danger');
+    article.append(top,node('small',date),node('p',note.text),remove);
+    list.append(article);
+  }
+}
+$('#reviews').onclick=$('#refresh').onclick=()=>run(async()=>{
+  const data=await request('notes');
+  $('#catalog').hidden=true;
+  $('#inbox').hidden=false;
+  $('#reviews').setAttribute('aria-pressed',true);
+  $('#products').setAttribute('aria-pressed',false);
+  messages(data);
+});
+window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()});
+enter().catch(()=>{desk.hidden=true;login.hidden=false;login.querySelector('[role=alert]').textContent=''});

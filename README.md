@@ -1,15 +1,19 @@
 # Paşam Dönər
 
-Static restaurant menu and ordering website for the Masazır branch.
+Masazır branch menu and WhatsApp orders. Deploy the repository on Vercel with Node functions and a private Blob store. Keep the store credentials and the initial login verifier in server environment variables only.
 
 ## Run locally
 
-Open `index.html` in a browser, or run the included Node server:
+Preview the original catalog on localhost without writing to production:
 
 ```sh
 node serve.cjs
 ```
 
-## Publish with GitHub Pages
+Run the isolated API tests with `npm ci` and `npm test`.
 
-In the repository settings, open **Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save. The site uses relative asset paths and can be served from the repository root.
+## Operations
+
+After the first edit, the private catalog in Blob is authoritative. Changes to the seed list in menu.js do not overwrite it. Retain the same store when redeploying. Do not commit credentials or copy private feedback into the public repository.
+
+Orders recheck the catalog before opening WhatsApp. The manager can change the password to invalidate other sessions. Feedback is private and can be removed by the manager.

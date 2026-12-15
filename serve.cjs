@@ -7,6 +7,11 @@ const types = {
 };
 http.createServer((req,res) => {
   const route = req.url.split('?')[0];
+  if (route === '/api/menu') {
+    const preview = req.method==='GET';
+    res.writeHead(preview ? 200 : 503,{'Content-Type':'application/json; charset=utf-8'});
+    return res.end(JSON.stringify(preview ? {version:'preview',items:require('./menu').initialItems} : {error:'Yerli baxış rejimi'}));
+  }
   const file = route === '/' ? '/index.html' : route;
   const missing = () => res.writeHead(404).end();
   if (!/^\/(index\.html|style\.css|app\.js|menu\.js|assets\/[a-zA-Z0-9_-]+\.(png|jpg|webp|svg|ttf))$/.test(file)) return missing();
