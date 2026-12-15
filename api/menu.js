@@ -8,7 +8,11 @@ const invalid = () => reject(400,'Məlumatları yoxlayın.');
 const conflict = () => reject(409,'Məlumat dəyişib. Səhifəni yeniləyib yenidən cəhd edin.');
 const blob = require('@vercel/blob');
 async function read(key,empty) {
-  const result = await blob.get(key+'.json',{access:'private',useCache:false});
+  // Compressed transfers can return a weak ETag. Conditional writes require
+  // the original representation's strong ETag from the same read.
+  const result = await blob.get(key+'.json',{
+    access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}
+  });
   return result ? {data:await new Response(result.stream).json(),etag:result.blob.etag} : {data:empty};
 }
 async function save(key,record) {

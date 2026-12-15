@@ -50,7 +50,11 @@ async function run(job,button){
   scope().textContent='';
   if(button) button.disabled=true;
   try {await job()}
-  catch(e){scope().textContent=e.message||'Əlaqə xətası.'}
+  catch(e){
+    const error=scope();
+    error.textContent=e.message||'Əlaqə xətası.';
+    error.scrollIntoView({block:'center'});
+  }
   finally{if(button) button.disabled=false}
 }
 function submit(form,job){
@@ -107,6 +111,7 @@ const blocked=p=>p.blocked||p.options.every(v=>v.blocked);
 const price=v=>v.price===null?'—':v.price.toFixed(2)+' ₼';
 async function commit(action,fields){
   catalog=await request(action,{...fields,version:catalog.version});
+  try { localStorage.setItem('pasam-menu-version',catalog.version) } catch { /* Private browsing */ }
   edit.close();
   draw();
   notify('Menyu yeniləndi');

@@ -477,6 +477,9 @@ function refresh(){
       const data=await response.json();
       $('#load-error').hidden=$('#order-error').hidden=true;
       if(version===data.version) return true;
+      const firstLoad=!version;
+      const selected=new Set(Array.from($$('#grid .product .variant'),picker=>
+        getProduct(picker.closest('.product').dataset).uid));
       const prior=cart.map(row=>({...getProduct(row),quantity:row.quantity}));
       $('#product').close();
       buildProducts(data.items);
@@ -486,9 +489,21 @@ function refresh(){
         const p=current.find(p=>p.uid===previous.uid);
         if(p&&!p.unavailable) cart.push({category:p.category,item:p.item,quantity:previous.quantity});
       }
-      version=data.version;
       redraw();
+      for(const picker of $$('#grid .product .variant')){
+        const card=picker.closest('.product');
+        const p=getProduct(card.dataset);
+        const chosen=p.variants.find(([,i])=>{
+          const option=groups[p.category].products[i];
+          return !option.unavailable && selected.has(option.uid);
+        });
+        if(chosen && chosen[1]!==p.item){
+          setPicker(picker,chosen[1]);
+          chooseVariant(card,chosen[1]);
+        }
+      }
       updateCart();
+      version=data.version;
       if(prior.some(old=>{
         const p=current.find(item=>item.uid===old.uid);
         return !p||p.unavailable||p.cents!==old.cents||p.label!==old.label||p.ingredients!==old.ingredients||
@@ -499,7 +514,7 @@ function refresh(){
         if(!$('#basket').open) $('#basket').showModal();
         return false;
       }
-      if(location.hash.startsWith('#menu/')&&!prior.length) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      if(firstLoad&&location.hash.startsWith('#menu/')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       return true;
     } catch {
       $('#load-error').hidden=false;
@@ -517,9 +532,20 @@ renderMenu();
 updateCart();
 $('#retry').onclick=refresh;
 refresh();
-window.addEventListener('hashchange',()=>{if(location.hash==='#menu') refresh()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh()});
-setInterval(()=>{if(!document.hidden&&!$('#menu').hidden) refresh()},60000);
+function refreshVisibleMenu(){
+  if(!document.hidden&&!$('#menu').hidden) refresh();
+}
+window.addEventListener('storage',async event=>{
+  if(event.key!=='pasam-menu-version'||!event.newValue) return;
+  // A read started before the save can still contain the previous catalog.
+  if(loading) await loading;
+  if(version!==event.newValue) refresh();
+});
+window.addEventListener('hashchange',refreshVisibleMenu);
+window.addEventListener('focus',refreshVisibleMenu);
+window.addEventListener('pageshow',event=>{if(event.persisted) refreshVisibleMenu()});
+document.addEventListener('visibilitychange',refreshVisibleMenu);
+setInterval(refreshVisibleMenu,10000);
 
 const feedback=$('#feedback');
 const note=$('#note');

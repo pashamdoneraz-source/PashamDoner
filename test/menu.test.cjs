@@ -11,11 +11,12 @@ require.cache[require.resolve('@vercel/blob')].exports={
     assert.equal(opts.access,'private');
     if(!data.has(name)) return null;
     const {content,etag}=data.get(name);
-    return {stream:content,blob:{etag}};
+    const compressed=content.length>1024 && opts.headers?.['Accept-Encoding']!=='identity';
+    return {stream:content,blob:{etag:compressed?'W/'+etag:etag}};
   },
   async put(name,content,opts){
     assert.equal(opts.access,'private');
-    assert.equal(opts.ifMatch,data.get(name)?.etag);
+    if(opts.ifMatch!==data.get(name)?.etag) throw new sdk.BlobPreconditionFailedError();
     data.set(name,{content,etag:crypto.randomUUID()});
   }
 };
