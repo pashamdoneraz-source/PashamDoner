@@ -52,7 +52,9 @@ test('private feedback, menu mutations and session expiry',async()=>{
   const removed=await call({action:'delete',id,version:updated.version});
   assert.deepEqual(removed.items,start.items);
   const note={action:'feedback',stars:4,text:'Private note',name:''};
-  await call(note,'',201);
+  assert.deepEqual(await call(note,'',201),{ok:true});
+  await call({action:'notes'},'',401);
+  await call({action:'notes'},'__Host-pasam='+'a'.repeat(64),401);
   await call(note,'',429);
   assert(!JSON.stringify(await call(null,'')).includes(note.text));
   const {entries}=await call({action:'notes'});
