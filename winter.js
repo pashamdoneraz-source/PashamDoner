@@ -152,14 +152,14 @@
         label.hidden = !theme;
         label.textContent = theme ? theme.title + ' mübarək!' : '';
       }
-      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--brand').trim();
     }
-    const file = !preview && selection.music && theme ? theme.file : '';
+    const song = holidayMusic.find(t => t.file === selection.track) || theme;
+    const file = !preview && selection.music && theme ? song.file : '';
     if (currentTrack === file) return;
     currentTrack = file;
     stop();
     for (const button of buttons) button.hidden = !file;
-    if (file) track.src = 'assets/' + file + '.mp3';
+    if (file) track.src = 'assets/' + file + '.mp3?v=2';
     else track.removeAttribute('src');
     track.load();
     if (file) play(false);

@@ -384,13 +384,13 @@ function stopSample(){
 }
 sample.onended=stopSample;
 sample.onerror=()=>{stopSample();notify('Musiqini yükləmək mümkün olmadı.')};
-function listen(theme,control){
+function listen(file,control){
   const same=sampleButton===control;
   stopSample();
   if(same) return;
   sampleButton=control;
   control.textContent='Ⅱ Dayandır';
-  sample.src='/assets/'+theme.file+'.mp3';
+  sample.src='/assets/'+file+'.mp3?v=2';
   sample.volume=0.5;
   return sample.play().catch(e=>{
     if(e.name!=='AbortError'){stopSample();notify('Musiqini açmaq mümkün olmadı.')}
@@ -402,9 +402,9 @@ function showPreview(theme){
   themePreview.showModal();
 }
 themePreview.onclose=()=>themePreview.querySelector('iframe').removeAttribute('src');
-function applyTheme(id,withMusic){
+function applyTheme(id,withMusic,track){
   stopSample();
-  return commit('setTheme',{theme:{id,music:withMusic}});
+  return commit('setTheme',{theme:{id,music:withMusic,track}});
 }
 function drawThemes(){
   stopSample();
@@ -424,10 +424,25 @@ function drawThemes(){
     cover.setAttribute('aria-label',theme.title+' · Ön baxış');
     cover.append(node('span','','season-art'),node('span','Ön baxış','look'));
     const row=node('div','','sample-row');
-    const listenButton=button('▷ Dinlə',()=>listen(theme,listenButton));
-    row.append(node('small',theme.song),listenButton);
-    const action=button(current?'✓ Aktivdir':'Aktivləşdir',()=>applyTheme(theme.id,active?selected.music:true),current?'selected':'primary');
-    action.disabled=current;
+    const track=node('select');
+    track.setAttribute('aria-label',theme.title+' · Musiqi');
+    const saved=current && selected.track || theme.file;
+    track.add(new Option(theme.song+' · Tövsiyə',theme.file));
+    for(const choice of holidayMusic){
+      if(choice.file!==theme.file) track.add(new Option(choice.song,choice.file));
+    }
+    track.value=saved;
+    const listenButton=button('▷ Dinlə',()=>listen(track.value,listenButton));
+    row.append(track,listenButton);
+    const action=button('',()=>applyTheme(theme.id,active?selected.music:true,track.value));
+    function updateAction(){
+      const same=current && saved===track.value;
+      action.disabled=same;
+      action.className=same?'selected':'primary';
+      action.textContent=same?'✓ Aktivdir':current?'Musiqini tətbiq et':'Aktivləşdir';
+    }
+    track.onchange=()=>{stopSample();updateAction()};
+    updateAction();
     card.append(cover,node('h2',theme.title),row,action);
     list.append(card);
   }
@@ -443,6 +458,6 @@ $('#theme-off').onclick=()=>run(async()=>{
   finally {$('#theme-off').disabled=catalog?.theme.id==='off'}
 });
 music.onchange=()=>run(async()=>{
-  try {await applyTheme(catalog.theme.id,music.checked)}
+  try {await applyTheme(catalog.theme.id,music.checked,catalog.theme.track)}
   finally {music.checked=!!catalog?.theme.music}
 },music);

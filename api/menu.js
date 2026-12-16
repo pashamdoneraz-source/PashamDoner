@@ -1,7 +1,7 @@
 const {randomBytes,randomUUID,createHash,createHmac,scrypt,timingSafeEqual} = require('node:crypto');
 const derive = require('node:util').promisify(scrypt);
 const {categories,initialItems} = require('../menu');
-const {holidayThemes,defaultTheme}=require('../themes');
+const {holidayThemes,holidayMusic,defaultTheme}=require('../themes');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const bootstrap = process.env.PASAM_LOGIN?.trim();
 const reject = (status,message) => { throw Object.assign(new Error(message), {http:status}); };
@@ -186,8 +186,13 @@ module.exports=async function handler(req,res) {
     let theme=catalog.data.theme||defaultTheme;
     if(action==='setTheme'){
       const value=body.theme;
-      if(typeof value?.music!=='boolean' || (value.id!=='off' && !holidayThemes.some(t=>t.id===value.id))) invalid();
+      const preset=holidayThemes.find(t=>t.id===value?.id);
+      if(typeof value?.music!=='boolean' || (value.id!=='off' && !preset)) invalid();
       theme={id:value.id,music:value.id!=='off' && value.music};
+      if(value.track!==undefined){
+        if(!preset || !holidayMusic.some(t=>t.file===value.track)) invalid();
+        if(value.track!==preset.file) theme.track=value.track;
+      }
     }else if(action==='saveDeal'||action==='deleteDeal'){
       const i=deals.findIndex(d=>d.id===body.id);
       if(i<0 && (body.id!==undefined || action==='deleteDeal')) conflict();

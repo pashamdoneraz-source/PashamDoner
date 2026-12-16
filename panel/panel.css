@@ -137,7 +137,8 @@ dialog::backdrop{background:#3512077d;backdrop-filter:blur(3px)}
 .swatch .look{position:absolute;bottom:5px;right:9px;font-size:12px;color:white}
 .swatch:hover .look{text-decoration:underline}
 .sample-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.sample-row button{font-size:13px;color:var(--deep);border:0;min-height:38px;padding:5px}
+.sample-row select{flex:1;margin:0;padding:10px 6px;font-size:14px;background:var(--wash,#fff8f3);border-color:var(--line)}
+.sample-row button{flex:none;font-size:13px;color:var(--deep);border:0;min-height:38px;padding:5px}
 .theme-card .selected{color:#166242;border-color:#cdeadd;background:#ebfaf2;opacity:1}
 #theme-preview{max-width:430px;padding:12px}
 #theme-preview h2{font-size:16px}
