@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="style.css?v=22">
   <script src="menu.js?v=23" defer></script>
   <script src="app.js?v=23" defer></script>
-  <script src="winter.js?v=2" defer></script>
+  <script src="winter.js?v=3" defer></script>
 </head>
 <body>
-<audio id="winter-track" preload="none" loop src="assets/snow.mp3"></audio>
+<audio id="winter-track" preload="metadata" loop playsinline src="assets/snow.mp3"></audio>
 <div class="snowfall" aria-hidden="true"></div>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
@@ -37,7 +37,7 @@
         <button id="share" type="button" aria-label="Səhifəni paylaş" title="Paylaş" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
         </button>
-        <button type="button" class="music" aria-label="Musiqini söndür" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+        <button type="button" class="music" aria-label="Musiqini aç" aria-pressed="false"><svg aria-hidden="true"><use href="#silent"/></svg></button>
         <span id="share-status" role="status"></span>
       </div>
     </div>
@@ -115,7 +115,7 @@
   </div>
 </header>
 <nav aria-label="Menyu kateqoriyaları">
-  <div class="wrap menu-tools"><div id="categories"></div><button type="button" class="music" aria-label="Musiqini söndür" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button></div>
+  <div class="wrap menu-tools"><div id="categories"></div><button type="button" class="music" aria-label="Musiqini aç" aria-pressed="false"><svg aria-hidden="true"><use href="#silent"/></svg></button></div>
 </nav>
 <p id="loading" role="status">Menyu yüklənir…</p>
 <p id="load-error" role="alert" hidden>Menyu yenilənmədi. <button id="retry">Yenidən yoxla</button></p>
