@@ -34,6 +34,7 @@ function signedOut(){
   login.hidden=false;
   $('#messages').replaceChildren();
   $('#list').replaceChildren();
+  $('#deals').replaceChildren();
   catalog=null;
   login.reset();
   $('#reset').reset();
@@ -61,6 +62,8 @@ function submit(form,job){
   form.onsubmit=e=>{e.preventDefault();run(()=>job(Object.fromEntries(new FormData(form))),e.submitter)};
 }
 function showMenu(){
+  $('#offers-panel').hidden=true;
+  $('#offers-tab').setAttribute('aria-pressed',false);
   $('#catalog').hidden=false;
   $('#inbox').hidden=true;
   $('#reviews').setAttribute('aria-pressed',false);
@@ -69,7 +72,7 @@ function showMenu(){
 }
 async function enter(){
   const session=await request('session');
-  catalog=await request();
+  catalog=await request('catalog');
   $('#first').hidden=!session.first;
   login.hidden=true;
   desk.hidden=false;
@@ -112,6 +115,12 @@ const price=v=>v.price===null?'—':v.price.toFixed(2)+' ₼';
 async function commit(action,fields){
   catalog=await request(action,{...fields,version:catalog.version});
   try { localStorage.setItem('pasam-menu-version',catalog.version) } catch { /* Private browsing */ }
+  if(action==='saveDeal'||action==='deleteDeal'){
+    $('#discount').close();
+    drawDeals();
+    notify('Endirimlər yeniləndi');
+    return;
+  }
   edit.close();
   draw();
   notify('Menyu yeniləndi');
@@ -161,7 +170,7 @@ function draw(){
   if(!count) list.append(node('p','Məhsul tapılmadı.'));
 }
 for(const selector of ['#search','#category','#stock']) $(selector).oninput=draw;
-$('#products').onclick=()=>run(async()=>{catalog=await request();showMenu()});
+$('#products').onclick=()=>run(async()=>{catalog=await request('catalog');showMenu()});
 function addVariant(v={id:crypto.randomUUID(),label:'',price:null}){
   const line=node('div','','variant');
   line.dataset.id=v.id;
@@ -256,6 +265,8 @@ function messages({entries}){
 $('#reviews').onclick=$('#refresh').onclick=()=>run(async()=>{
   const data=await request('notes');
   $('#catalog').hidden=true;
+  $('#offers-panel').hidden=true;
+  $('#offers-tab').setAttribute('aria-pressed',false);
   $('#inbox').hidden=false;
   $('#reviews').setAttribute('aria-pressed',true);
   $('#products').setAttribute('aria-pressed',false);
@@ -263,3 +274,122 @@ $('#reviews').onclick=$('#refresh').onclick=()=>run(async()=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()});
 enter().catch(()=>{desk.hidden=true;login.hidden=false;login.querySelector('[role=alert]').textContent=''});
+
+// Fixed dates follow https://president.az/az/pages/view/azerbaijan/holidays
+// Novruz is a suggested range. Religious dates require the year's official decision.
+const holidays=[
+  ['Yeni il bayramı','01-01','01-02'],
+  ['Novruz bayramı','03-20','03-24'],
+  ['Ramazan bayramı'],['Qurban bayramı'],
+  ['Beynəlxalq Qadınlar Günü','03-08'],
+  ['Faşizm üzərində Qələbə Günü','05-09'],
+  ['Müstəqillik Günü','05-28'],
+  ['Milli Qurtuluş Günü','06-15'],
+  ['Silahlı Qüvvələr Günü','06-26'],
+  ['Dövlət Suverenliyi Günü','09-20'],
+  ['Müstəqilliyin Bərpası Günü','10-18'],
+  ['Zəfər Günü','11-08'],
+  ['Dövlət Bayrağı Günü','11-09'],
+  ['Konstitusiya Günü','11-12'],
+  ['Milli Dirçəliş Günü','11-17'],
+  ['Dünya Azərbaycanlılarının Həmrəyliyi Günü','12-31']
+];
+const dealForm=$('#deal-form'),holiday=$('#holiday');
+const fields=dealForm.elements;
+let editingDeal;
+for(const [name] of holidays) holiday.add(new Option(name,name));
+const dateText=value=>value.split('-').reverse().join('.');
+function scopeText(scope) {
+  if(scope==='all') return 'Bütün menyu';
+  return categories.find(c=>'group:'+c.key===scope)?.title ||
+    catalog.items.find(i=>'item:'+i.id===scope)?.name || '';
+}
+function drawDeals(){
+  const list=$('#deals');
+  list.replaceChildren();
+  if(!catalog.deals.length) {
+    const empty=node('div','','box empty-deals');
+    empty.append(node('strong','Hələ endirim yoxdur'),node('p','Yeni il, Novruz və digər bayramlar üçün endirim planlaşdırın.'));
+    list.append(empty);
+  }
+  for(const deal of [...catalog.deals].sort((a,b)=>b.from.localeCompare(a.from))){
+    const card=node('article','','box deal-card');
+    const status=!deal.enabled?'Dayandırılıb':deal.from>catalog.today?'Planlaşdırılıb':deal.until<catalog.today?'Bitib':'Aktiv';
+    const info=node('div');
+    info.append(node('small',status,status==='Aktiv'?'live':''),node('h2',deal.title),
+      node('p',scopeText(deal.scope)),node('p',dateText(deal.from)+' – '+dateText(deal.until)));
+    const tools=node('div','','tools');
+    tools.append(button('Düzəlt',()=>editDeal(deal),'edit'),
+      button(deal.enabled?'Dayandır':'Aktivləşdir',()=>commit('saveDeal',{id:deal.id,deal:{...deal,enabled:!deal.enabled}})),
+      button('Sil',()=>{if(confirm('“'+deal.title+'” endirimi silinsin?'))return commit('deleteDeal',{id:deal.id})},'danger'));
+    card.append(node('b','−'+deal.percent+'%'),info,tools);
+    list.append(card);
+  }
+}
+$('#offers-tab').onclick=()=>run(async()=>{
+  catalog=await request('catalog');
+  $('#catalog').hidden=$('#inbox').hidden=true;
+  $('#offers-panel').hidden=false;
+  $('#products').setAttribute('aria-pressed',false);
+  $('#reviews').setAttribute('aria-pressed',false);
+  $('#offers-tab').setAttribute('aria-pressed',true);
+  drawDeals();
+});
+function preview(){
+  fields.until.min=fields.from.value||'2000-01-01';
+  const percent=Number(fields.percent.value), scope=fields.scope.value;
+  const sample=catalog.items.find(p=>!blocked(p)&&(scope==='all'||scope==='group:'+p.group||scope==='item:'+p.id));
+  const option=sample?.options.find(v=>!v.blocked && v.price!==null);
+  const out=$('#preview');
+  out.hidden=!option||!Number.isInteger(percent)||percent<1||percent>100;
+  if(!out.hidden){
+    const cents=Math.round(option.price*100);
+    const reduced=Math.round(cents*(100-percent)/100)/100;
+    out.replaceChildren(node('span',sample.name+(option.label?' · '+option.label:'')),node('b',price(option)+' → '+reduced.toFixed(2)+' ₼'));
+  }
+}
+function editDeal(deal){
+  editingDeal=deal;
+  dealForm.reset();
+  dealForm.querySelector('[role=alert]').textContent='';
+  $('#deal-heading').textContent=deal?'Endirimi düzəlt':'Yeni endirim';
+  $('#date-note').hidden=true;
+  fields.scope.replaceChildren(new Option('Bütün menyu','all'));
+  const groups=document.createElement('optgroup');
+  groups.label='Kateqoriyalar';
+  for(const c of categories) groups.append(new Option(c.title,'group:'+c.key));
+  fields.scope.append(groups);
+  for(const c of categories){
+    const items=document.createElement('optgroup');
+    items.label=c.title+' · Məhsullar';
+    for(const p of catalog.items.filter(p=>p.group===c.key)) items.append(new Option(p.name+(p.weight?' · '+p.weight+' qr':''),'item:'+p.id));
+    fields.scope.append(items);
+  }
+  if(deal){
+    holiday.value=holidays.some(([name])=>name===deal.title)?deal.title:'';
+    for(const name of ['title','from','until','percent','scope']) fields.namedItem(name).value=deal[name];
+  }
+  fields.enabled.checked=deal?.enabled??true;
+  preview();
+  $('#discount').showModal();
+  $('#discount').scrollTop=0;
+}
+holiday.onchange=()=>{
+  const [name,start,end=start]=holidays.find(([label])=>label===holiday.value)||[''];
+  fields.namedItem('title').value=name;
+  let year=Number(catalog.today.slice(0,4));
+  if(end && year+'-'+end<catalog.today) year++;
+  fields.from.value=start?year+'-'+start:'';
+  fields.until.value=end?year+'-'+end:'';
+  const help=$('#date-note');
+  help.hidden=!name||Boolean(start && start!=='03-20');
+  help.textContent=start?'20–24 mart təklif olunan aralıqdır. Tarixləri rəsmi təqvimlə yoxlayın.':'Tarix hər il dəyişir. Rəsmi təqvimə uyğun günləri seçin.';
+  preview();
+};
+dealForm.oninput=preview;
+$('#new-deal').onclick=()=>editDeal();
+submit(dealForm,async values=>{
+  const deal={...values,percent:Number(values.percent),enabled:fields.enabled.checked};
+  if(!deal.title.trim()) throw Error('Kampaniyanın adını yazın.');
+  await commit('saveDeal',{id:editingDeal?.id,deal});
+});

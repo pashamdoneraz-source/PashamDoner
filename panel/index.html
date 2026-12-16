@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Paşam Dönər · İdarəetmə</title>
 <link rel="icon" href="/assets/pasam-chef.svg">
-<link rel="stylesheet" href="/panel/panel.css?v=2">
+<link rel="stylesheet" href="/panel/panel.css?v=3">
 <script defer src="/menu.js?v=23"></script>
-<script defer src="/panel/panel.js?v=3"></script>
+<script defer src="/panel/panel.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
     <header><img src="/assets/pasam-fast-food.svg" alt="Paşam Dönər"><div><strong>Masazır</strong><small>İdarəetmə paneli</small></div>
       <button id="password">Şifrəni dəyiş</button><button id="logout">Çıxış</button>
     </header>
-    <nav><button id="products" aria-pressed="true">Menyu</button><button id="reviews" aria-pressed="false">Rəylər</button><a href="/" target="_blank" rel="noopener">Sayta bax ↗</a></nav>
+    <nav><button id="products" aria-pressed="true">Menyu</button><button id="offers-tab" aria-pressed="false">Endirimlər</button><button id="reviews" aria-pressed="false">Rəylər</button><a href="/" target="_blank" rel="noopener">Sayta bax ↗</a></nav>
     <p id="first" hidden>İlk giriş şifrəsini “Şifrəni dəyiş” düyməsi ilə yeniləyin.</p>
     <p role="alert"></p>
     <section id="catalog">
@@ -36,12 +36,36 @@
       </div>
       <div id="list"></div>
     </section>
+    <section id="offers-panel" hidden>
+      <div class="bar"><h1>Bayram endirimləri</h1><button class="primary" id="new-deal">＋ Endirim əlavə et</button></div>
+      <p>Tarixlər Bakı vaxtı ilə hesablanır. Bir məhsula bir neçə endirim düşərsə, ən yüksək faiz tətbiq olunur.</p>
+      <div id="deals"></div>
+    </section>
     <section id="inbox" hidden>
       <div class="bar"><h1>Özəl rəylər</h1><button id="refresh">Yenilə</button></div>
       <p>Rəylər müştərilərə göstərilmir.</p><div id="messages"></div>
     </section>
   </section>
 </main>
+<dialog id="discount" aria-labelledby="deal-heading">
+  <form id="deal-form">
+    <div class="bar"><h2 id="deal-heading">Yeni endirim</h2><button type="button" data-close aria-label="Bağla">×</button></div>
+    <label>Bayram<select id="holiday"><option value="">Öz kampaniyam</option></select></label>
+    <p id="date-note" hidden></p>
+    <label>Kampaniyanın adı<input name="title" maxlength="80" required placeholder="Məs. Yeni il endirimi"></label>
+    <div class="pair">
+      <label>Başlanğıc tarixi<input name="from" type="date" min="2000-01-01" max="2099-12-31" required></label>
+      <label>Bitmə tarixi<input name="until" type="date" min="2000-01-01" max="2099-12-31" required></label>
+    </div>
+    <p>Son gün də daxil olmaqla, Bakı vaxtı ilə.</p>
+    <label>Endirim faizi (%)<input name="percent" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Məs. 15" required></label>
+    <label>Hansı məhsullara tətbiq olunsun?<select name="scope" required></select></label>
+    <label class="check"><input type="checkbox" name="enabled"> Seçilmiş tarixlərdə avtomatik tətbiq et</label>
+    <output id="preview" aria-live="polite"></output>
+    <p role="alert"></p>
+    <div class="bar save"><button type="button" data-close>Ləğv et</button><button class="primary" type="submit">Yadda saxla</button></div>
+  </form>
+</dialog>
 <dialog id="edit">
   <form id="editor">
     <div class="bar"><h2 id="heading"></h2><button type="button" data-close aria-label="Bağla">×</button></div>

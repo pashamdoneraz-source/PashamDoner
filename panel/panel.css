@@ -83,3 +83,42 @@ dialog::backdrop{background:#3512077d;backdrop-filter:blur(3px)}
  .bar{flex-wrap:wrap}
  .save{bottom:-15px}
 }
+
+#offers-panel>.bar{margin-bottom:9px}
+#deals{display:grid;gap:14px;margin-top:20px}
+.empty-deals{text-align:center;padding-block:42px}
+.empty-deals p{margin-top:6px}
+.deal-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;overflow-wrap:anywhere}
+.deal-card>b{background:#fff1e9;color:var(--deep);padding:14px 10px;min-width:78px;text-align:center;font-size:19px;border-radius:14px}
+.deal-card .live{color:#197349;font-weight:700}
+#deal-form{gap:12px}
+#deal-form p{font-size:13px}
+#deal-form [type=date]{appearance:none;min-height:48px}
+#deal-form output,#date-note{padding:12px 14px;border-radius:12px;background:#fff1e9;color:var(--deep);font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#deal-form .check{gap:10px}
+#deal-form .check input{flex:none}
+#discount{max-width:530px}
+@media(max-width:680px){
+ .deal-card{grid-template-columns:auto minmax(0,1fr);gap:12px}
+ .deal-card .tools{grid-column:1/-1}
+ .deal-card .tools button{flex:auto}
+ .deal-card h2{font-size:17px}
+ nav{flex-wrap:wrap}
+ nav button{padding:10px 6px}
+ nav a{padding:8px 0}
+}
+@media(max-width:370px){nav a{width:100%;text-align:right}}
+
+#deal-form output:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px}
+#deal-form output b{white-space:nowrap}
+#deal-form .save{background:white}
+@media(min-width:370px) and (max-width:680px){
+ #deal-form .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #deal-form input[type=date]{font-size:14px;padding-inline:5px}
+}
+@media(max-width:680px){
+ #deal-form{gap:9px}
+ #deal-form #date-note{font-size:12px;padding:8px 10px}
+ #deal-form .check{min-height:32px}
+ #deal-form .save{padding-top:9px}
+}

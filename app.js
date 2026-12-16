@@ -52,7 +52,21 @@ $$('dialog').forEach(dialog => {
 const html = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const groups = categories.map(g=>({...g,products:[]}));
 const ordered = [0,1,4,2,3,5,7,6,8].map(i => groups[i]);
-function buildProducts(items) {
+function buildProducts(items,offers=[]) {
+  const banner=$('#promotions');
+  banner.hidden=!offers.length;
+  banner.replaceChildren();
+  for(const offer of offers){
+    const line=document.createElement('div');
+    const title=document.createElement('b');
+    title.textContent=offer.title+' · '+offer.percent+'% endirim';
+    const scope=categories.find(c=>'group:'+c.key===offer.scope)?.title
+      ||items.find(i=>'item:'+i.id===offer.scope)?.name||'Bütün menyu';
+    const description=document.createElement('span');
+    description.textContent=scope+' · '+offer.until.split('-').reverse().join('.')+' daxil olmaqla';
+    line.append(title,description);
+    banner.append(line);
+  }
   groups.forEach(({key},category)=>{
     const products=[];
     const rows=items.filter(p=>p.group===key);
@@ -66,7 +80,8 @@ function buildProducts(items) {
         const contents=isSet?row.contents.map(([n,food])=>[n,food==='Dönər'&&v.label?v.label:food]):null;
         const label=option?title+' — '+option:title;
         const product={category,item:products.length,uid:row.id+'/'+v.id,title,label,name:label,
-          size:key==='pizza'?option:null,cents:v.price===null?null:Math.round(v.price*100),
+          size:key==='pizza'?option:null,cents:v.price===null?null:v.saleCents??Math.round(v.price*100),
+          regular:v.price===null?null:Math.round(v.price*100),deal:offers.find(o=>o.id===v.dealId),
           unavailable:row.blocked||v.blocked||v.price===null,variantOnly:true,contents,
           ingredients:row.details || (key==='burger'&&isSet ? contents.map(([,food])=>food).join(', '):'')};
         if(i && ['chicken','meat'].includes(key)) product.ingredients=product.ingredients.replace(/ \d+ qr/g,'');
@@ -244,6 +259,9 @@ function removeButton(label, hidden = false) {
   </button>`;
 }
 
+function offerPrice(p) {
+  return (p.deal?'<del>'+priceText(p.regular)+'</del> ':'')+priceText(p.cents);
+}
 function productCards(group) {
   return group.products.filter(p => !p.variantOnly).map(p => {
     if (p.unavailable) return `
@@ -257,7 +275,7 @@ function productCards(group) {
     const title = html(p.variants ? p.title : p.label);
     const portioned = p.ingredients && p.variants;
     const separatePrice = p.ingredients && !portioned;
-    const price = `<strong>${priceText(p.cents)}</strong>`;
+    const price = `<strong>${offerPrice(p)}</strong>`;
     return `
     ${p.sectionTitle ? `<h2 class="subheading">${p.sectionTitle}</h2>` : ''}
     <article class="product${portioned ? ' portioned' : separatePrice ? ' with-ingredients' : ''}" data-category="${p.category}" data-item="${p.item}">
@@ -290,8 +308,8 @@ function chooseVariant(card, value) {
   const product = getProduct(card.dataset);
   const ingredients = card.querySelector('.ingredients');
   if (ingredients) ingredients.textContent = product.ingredients;
-  if (price.textContent !== priceText(product.cents)) {
-    price.textContent = priceText(product.cents);
+  if (price.innerHTML !== offerPrice(product)) {
+    price.innerHTML = offerPrice(product);
     highlightChange(price);
   }
   syncCard(card);
@@ -335,7 +353,8 @@ function showProduct(p) {
   const pizza = p.category === 2;
   $('#description-title').textContent = p.contents ? 'Setə daxildir' : p.ingredients ? 'Tərkibi' : pizza ? 'Ölçü' : 'Təsvir';
   $('#product-name').textContent = p.label;
-  $('#product-price').textContent = $('#unit-price').textContent = priceText(p.cents);
+  $('#product-price').textContent = priceText(p.cents);
+  $('#unit-price').innerHTML = offerPrice(p);
   $('#product-group').textContent = groups[p.category].title;
   const description = $('#description');
   if (p.contents) {
@@ -382,7 +401,16 @@ function changeQuantity(product, step) {
   updateCart();
   highlightChange($('#count'));
 }
+function savings(){
+  return cart.reduce((sum,row)=>{
+    const p=getProduct(row);
+    return sum+(p.regular-p.cents)*row.quantity;
+  },0);
+}
 function updateCart() {
+  const saved=savings();
+  $('#savings').hidden=!saved;
+  $('#savings').textContent='Qənaətiniz '+priceText(saved);
   $('.floating').hidden = !cart.length;
   $('#count').textContent = cart.reduce((sum,r) => sum+r.quantity,0);
   $('#subtotal').textContent = $('#total strong').textContent = priceText(total());
@@ -391,7 +419,7 @@ function updateCart() {
   $('#items').innerHTML = cart.map((row, index) => {
     const product = getProduct(row);
     const {label,cents} = product;
-    return `<article><div class="item-copy"><b>${html(label)}</b><small>${priceText(cents)} × ${row.quantity}</small></div>
+    return `<article><div class="item-copy"><b>${html(label)}</b><small>${offerPrice(product)} × ${row.quantity}</small>${product.deal?`<small>${html(product.deal.title)} · −${product.deal.percent}%</small>`:""}</div>
       <strong>${priceText(cents*row.quantity)}</strong>
       <div class="qty" data-index="${index}">
         ${removeButton(label)}
@@ -451,12 +479,14 @@ form.onsubmit = async event => {
   submit.disabled=false;
   if(!ready || !cart.length || !$('#basket').open) return;
   const lines = cart.map(row => {
-    const {name,cents,contents} = getProduct(row);
+    const {name,cents,contents,deal} = getProduct(row);
+    const promo=deal?" ("+deal.title+", −"+deal.percent+"%)":"";
     const items = contents ? ' — ' + contents.map(([count, food]) => count + ' × ' + food).join(', ') : '';
-    return `• ${name}${items} — ${row.quantity} × ${priceText(cents)} = ${priceText(cents*row.quantity)}`;
+    return `• ${name}${items}${promo} — ${row.quantity} × ${priceText(cents)} = ${priceText(cents*row.quantity)}`;
   });
   const message = [
     `Salam! ${branch.name} filialından sifariş vermək istəyirəm.`, '', ...lines, '',
+    ...(savings()?['Qənaət: '+priceText(savings())]:[]),
     'Yekun: ' + priceText(total()),
     'Sifariş üsulu: ' + (data.fulfillment === 'delivery' ? 'Çatdırılma' : 'Filialdan özüm götürəcəyəm'),
     '',
@@ -482,7 +512,7 @@ function refresh(){
         getProduct(picker.closest('.product').dataset).uid));
       const prior=cart.map(row=>({...getProduct(row),quantity:row.quantity}));
       $('#product').close();
-      buildProducts(data.items);
+      buildProducts(data.items,data.offers);
       const current=groups.flatMap(g=>g.products);
       cart.length=0;
       for(const previous of prior){
@@ -506,7 +536,7 @@ function refresh(){
       version=data.version;
       if(prior.some(old=>{
         const p=current.find(item=>item.uid===old.uid);
-        return !p||p.unavailable||p.cents!==old.cents||p.label!==old.label||p.ingredients!==old.ingredients||
+        return !p||p.unavailable||p.cents!==old.cents||p.regular!==old.regular||p.label!==old.label||p.ingredients!==old.ingredients||
           JSON.stringify(p.contents)!==JSON.stringify(old.contents);
       })){
         $('#order-error').textContent='Menyu yeniləndi. Səbəti və qiymətləri yenidən yoxlayın. Mövcud olmayan məhsullar çıxarıldı.';

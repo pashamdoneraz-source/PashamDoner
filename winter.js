@@ -1,17 +1,22 @@
 (() => {
   const snow = document.querySelector('.snowfall');
   const flakes = document.createDocumentFragment();
-  const count = Math.min(36, Math.max(16, Math.round(innerWidth / 35)));
+  const count = Math.min(64, Math.max(27, Math.round(innerWidth / 24)));
   for (let index = 0; index < count; index++) {
     const flake = document.createElement('i');
-    const duration = 10 + Math.random() * 9;
-    const size = index % 4 === 3 ? 8 + Math.random() * 4 : 2 + Math.random() * 3;
-    flake.style.setProperty('--size', size + 'px');
-    flake.style.setProperty('--left', (index + Math.random()) * 100 / count + '%');
-    flake.style.setProperty('--sway', (Math.random() - 0.5) * 65 + 'px');
-    flake.style.setProperty('--duration', duration + 's');
-    flake.style.setProperty('--delay', -Math.random() * duration + 's');
-    flake.style.setProperty('--opacity', 0.5 + Math.random() * 0.45);
+    const depth = Math.random();
+    const crystal = index % 5 === 0;
+    const duration = 18 - depth * 10 + Math.random() * 2;
+    const size = crystal ? 8 + depth * 6 : 2 + depth * 4;
+    if (crystal) flake.className = 'crystal';
+    else if (depth > 0.82 || depth < 0.2) flake.className = 'soft';
+    const props = {
+      size:size+'px',left:(index + Math.random()) * 100 / count + '%',
+      breeze:(8 + 25 * Math.random())+'px',wind:(Math.random()*72-21)+'px',
+      duration:duration+'s',delay:-(index * 0.618 % 1) * duration+'s',
+      swing:(3 + Math.random()*4)+'s',opacity:0.38 + depth*0.52
+    };
+    for (const [name,value] of Object.entries(props)) flake.style.setProperty('--'+name,value);
     flakes.appendChild(flake);
   }
   snow.appendChild(flakes);

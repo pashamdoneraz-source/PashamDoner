@@ -63,6 +63,50 @@ async function verify(password,encoded) {
   const key=await derive(str(password,128),salt,32);
   if(!timingSafeEqual(key,Buffer.from(hash,'hex'))) reject(401,'Şifrə yanlışdır.');
 }
+const bakuCalendar = new Intl.DateTimeFormat('sv-SE', {
+  timeZone:'Asia/Baku',year:'numeric',month:'2-digit',day:'2-digit'
+});
+const today = () => bakuCalendar.format(Date.now());
+function dateField(day) {
+  if(typeof day !== 'string' || !/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(day)) invalid();
+  const parsed=new Date(day+'T00:00:00Z');
+  if(!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10)!==day) invalid();
+  return day;
+}
+function validateDeal(deal,items) {
+  if(!deal || typeof deal.enabled!=='boolean' || !Number.isInteger(deal.percent) ||
+     deal.percent<1 || deal.percent>100) invalid();
+  const from=dateField(deal.from), until=dateField(deal.until);
+  if(until<from) reject(400,'Bitmə tarixi başlanğıcdan əvvəl ola bilməz.');
+  const scope=deal.scope;
+  if(scope!=='all' && !categories.some(c=>scope==='group:'+c.key) &&
+     !items.some(p=>scope==='item:'+p.id)) invalid();
+  return {title:str(deal.title,80),from,until,scope,percent:deal.percent,enabled:deal.enabled};
+}
+// Never persist promotional prices. Select the best deal per item at request time.
+function publicMenu({items,version,deals=[]}) {
+  const day=today();
+  const active=deals.filter(d=>d.enabled && d.from<=day && day<=d.until)
+    .sort((a,b)=>b.percent-a.percent);
+  if(!active.length) return {items,version};
+  const offers=new Map();
+  const menu=items.map(p=>{
+    const deal=active.find(d=>d.scope==='all'||d.scope==='group:'+p.group||d.scope==='item:'+p.id);
+    if(!deal || p.blocked) return p;
+    const options=p.options.map(v=>{
+      if(v.blocked||v.price===null) return v;
+      const cents=Math.round(v.price*100);
+      const saleCents=Math.round(cents*(100-deal.percent)/100);
+      if(saleCents===cents) return v;
+      const {id,title,percent,until,scope}=deal;
+      offers.set(id,{id,title,percent,until,scope});
+      return {...v,saleCents,dealId:id};
+    });
+    return {...p,options};
+  });
+  return {version:version+':'+[...offers.keys()].join(','),items:menu,offers:[...offers.values()]};
+}
+const adminMenu=data=>({...data,deals:data.deals||[],today:today()});
 const initial={version:'21',items:initialItems};
 const unavailable='Xidmət müvəqqəti əlçatan deyil. Bir az sonra yenidən cəhd edin.';
 module.exports=async function handler(req,res) {
@@ -72,7 +116,7 @@ module.exports=async function handler(req,res) {
   res.setHeader('X-Content-Type-Options','nosniff');
   try {
     if(!bootstrap) reject(503,unavailable);
-    if(req.method==='GET') return reply((await read('catalog',initial)).data);
+    if(req.method==='GET') return reply(publicMenu((await read('catalog',initial)).data));
     if(req.method!=='POST') reject(405,'Metod dəstəklənmir.');
     if(req.headers.origin!=='https://'+req.headers.host || req.headers['content-type']?.split(';')[0]!=='application/json') reject(403,'İcazə yoxdur.');
     if(Number(req.headers['content-length'])>30000) invalid();
@@ -131,16 +175,30 @@ module.exports=async function handler(req,res) {
       return reply({entries:notes.data.entries});
     }
     if(action==='session') return reply({first:account.password===bootstrap});
-    if(!['create','edit','delete','move'].includes(action)) invalid();
+    if(action==='catalog') return reply(adminMenu((await read('catalog',initial)).data));
+    if(!['create','edit','delete','move','saveDeal','deleteDeal'].includes(action)) invalid();
     const catalog=await read('catalog',initial);
     if(catalog.data.version!==body.version) conflict();
     const items=[...catalog.data.items];
+    let deals=[...(catalog.data.deals||[])];
     const index=items.findIndex(p=>p.id===body.id);
-    if(action==='create'){
+    if(action==='saveDeal'||action==='deleteDeal'){
+      const i=deals.findIndex(d=>d.id===body.id);
+      if(i<0 && (body.id!==undefined || action==='deleteDeal')) conflict();
+      if(action==='deleteDeal') deals.splice(i,1);
+      else {
+        const deal={id:body.id||randomUUID(),...validateDeal(body.deal,items)};
+        if(i<0) deals.push(deal);
+        else deals[i]=deal;
+      }
+    } else if(action==='create'){
       items.push(validate({...body.item,id:randomUUID()}));
     } else {
       if(index<0) conflict();
-      if(action==='delete') items.splice(index,1);
+      if(action==='delete'){
+        items.splice(index,1);
+        deals=deals.filter(d=>d.scope!=='item:'+body.id);
+      }
       if(action==='edit') items[index]=validate({...body.item,id:body.id});
       if(action==='move'){
         const target=items.findIndex(p=>p.id===body.target && p.group===items[index].group);
@@ -148,9 +206,9 @@ module.exports=async function handler(req,res) {
         [items[index],items[target]]=[items[target],items[index]];
       }
     }
-    catalog.data={version:randomUUID(),items};
+    catalog.data={version:randomUUID(),items,deals};
     await save('catalog',catalog);
-    return reply(catalog.data);
+    return reply(adminMenu(catalog.data));
   } catch(e) {
     if(!e.http) console.error('Menu service:',e.name,e.code);
     reply({error:e.http?e.message:unavailable},e.http||503);

@@ -9,10 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <script src="menu.js?v=23" defer></script>
-  <script src="app.js?v=23" defer></script>
-  <script src="winter.js?v=3" defer></script>
+  <script src="app.js?v=24" defer></script>
+  <script src="winter.js?v=4" defer></script>
 </head>
 <body>
 <audio id="winter-track" preload="metadata" loop playsinline src="assets/snow.mp3"></audio>
@@ -117,6 +117,7 @@
 <nav aria-label="Menyu kateqoriyaları">
   <div class="wrap menu-tools"><div id="categories"></div><button type="button" class="music" aria-label="Musiqini aç" aria-pressed="false"><svg aria-hidden="true"><use href="#silent"/></svg></button></div>
 </nav>
+<aside id="promotions" aria-label="Endirimlər" hidden></aside>
 <p id="loading" role="status">Menyu yüklənir…</p>
 <p id="load-error" role="alert" hidden>Menyu yenilənmədi. <button id="retry">Yenidən yoxla</button></p>
 <main id="grid" class="wrap" aria-label="Menyu"></main>
@@ -159,6 +160,7 @@
   <h2 id="cart-title">Səbətim</h2>
   <p id="order-error" role="alert" hidden></p>
   <div id="items"></div>
+  <div id="savings" hidden></div>
   <div id="total">Yekun <strong></strong></div>
   <form id="checkout">
     <strong><span data-city></span> filialı</strong>
