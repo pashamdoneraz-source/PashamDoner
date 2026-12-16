@@ -357,3 +357,36 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Seasonal decoration stays outside the logo artwork. */
+.holiday-logo{display:block;position:relative}
+.holiday-logo::after{content:"";position:absolute;left:-8%;bottom:78%;width:37%;aspect-ratio:150/112;background:url("assets/santa-hat.svg") center/contain no-repeat;transform:rotate(-13deg);filter:drop-shadow(0 2px 2px #74191435);pointer-events:none}
+.topbar .holiday-logo::after{width:31%;left:-3%;bottom:77%}
+.topbar h1{padding-top:clamp(15px,4.5vw,25px)}
+@media(max-height:580px){
+ .intro-logo .holiday-logo::after{width:29%;bottom:77%;left:-4%}
+ .intro{--overlap:26px}
+}
+.music{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--dark);background:var(--wash);border:1px solid var(--line)}
+.music svg{width:21px;height:21px;stroke-width:2}
+.cover-tools a{margin-right:auto}
+.cover-tools .music{background:#8b190042;color:white;border-color:#ffffff73;margin-left:9px}
+.cover-tools .music:hover,.cover-tools .music[aria-pressed=true]{background:white;color:var(--dark)}
+.menu-tools{display:flex;align-items:center;gap:10px}
+.menu-tools #categories{flex:1;min-width:0}
+.menu-tools .music[aria-pressed=true],.menu-tools .music:hover{background:var(--brand);border-color:var(--brand);color:white}
+@media(max-width:680px){
+ .menu-tools{width:100%;padding-right:10px;gap:6px}
+ .menu-tools .music{width:42px;height:42px}
+}
+.snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:25;user-select:none}
+.snowfall i{position:absolute;top:-16px;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:white;box-shadow:0 0 3px #6597bd82;opacity:var(--opacity);animation:drift var(--duration) linear infinite;animation-delay:var(--delay)}
+.snowfall i:nth-child(4n){background:transparent;box-shadow:none}
+.snowfall i:nth-child(4n)::before{content:"❄";display:block;color:white;font:var(--size)/1 Arial,sans-serif;text-shadow:0 0 1px #4179a4,0 0 2px #6899c6}
+@keyframes drift{
+ 0%{transform:translate3d(0,0,0) rotate(0)}
+ 33%{transform:translate3d(var(--sway),34vh,0) rotate(75deg)}
+ 67%{transform:translate3d(0,69vh,0) rotate(160deg)}
+ 100%{transform:translate3d(var(--sway),calc(100vh + 32px),0) rotate(235deg)}
+}
+@media(prefers-reduced-motion:reduce),print{.snowfall{display:none}}
