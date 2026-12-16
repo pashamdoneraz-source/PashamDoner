@@ -497,7 +497,7 @@ form.onsubmit = async event => {
   location.assign(whatsapp(message.join('\n')));
 };
 
-let redraw, version, loading;
+let redraw, version, loading, lastMenu;
 function refresh(){
   if(loading) return loading;
   loading=(async()=>{
@@ -506,7 +506,14 @@ function refresh(){
       if(!response.ok) throw Error();
       const data=await response.json();
       $('#load-error').hidden=$('#order-error').hidden=true;
+      window.applyHolidayTheme(data.theme||defaultTheme);
       if(version===data.version) return true;
+      // A theme-only update should leave open product dialogs and selections intact.
+      const menu=JSON.stringify([data.items,data.offers]);
+      if(menu===lastMenu){
+        version=data.version;
+        return true;
+      }
       const firstLoad=!version;
       const selected=new Set(Array.from($$('#grid .product .variant'),picker=>
         getProduct(picker.closest('.product').dataset).uid));
@@ -533,6 +540,7 @@ function refresh(){
         }
       }
       updateCart();
+      lastMenu=menu;
       version=data.version;
       if(prior.some(old=>{
         const p=current.find(item=>item.uid===old.uid);
@@ -563,7 +571,7 @@ updateCart();
 $('#retry').onclick=refresh;
 refresh();
 function refreshVisibleMenu(){
-  if(!document.hidden&&!$('#menu').hidden) refresh();
+  if(!document.hidden) refresh();
 }
 window.addEventListener('storage',async event=>{
   if(event.key!=='pasam-menu-version'||!event.newValue) return;

@@ -25,6 +25,8 @@
   const buttons = document.querySelectorAll('.music');
   const targetVolume = 0.5;
   const fadeSeconds = 3;
+  const preview = window.self !== window.top && new URLSearchParams(location.search).get('previewTheme');
+  let currentTrack = '';
   let mutedByGuest = false;
   let context, gain, frame;
   let fading = false;
@@ -94,7 +96,7 @@
   }
 
   function play(gesture) {
-    if (mutedByGuest || document.hidden) return;
+    if (!currentTrack || mutedByGuest || document.hidden) return;
     if (needsGain && !context && !gesture) return;
     try {
       if (needsGain && !context) connectGain();
@@ -125,7 +127,7 @@
     document.addEventListener(type, unlock, {capture:true, passive:true});
   }
   track.addEventListener('playing', () => {
-    if (mutedByGuest || document.hidden) return stop();
+    if (!currentTrack || mutedByGuest || document.hidden) return stop();
     playing = true;
     render();
     startFade();
@@ -138,6 +140,29 @@
     if (document.hidden) stop();
     else play(false);
   });
+  window.applyHolidayTheme = selection => {
+    const theme = holidayThemes.find(t => t.id === (preview || selection.id));
+    const root = document.documentElement;
+    const id = theme?.id || 'off';
+    if (root.dataset.holiday !== id) {
+      root.dataset.holiday = id;
+      root.dataset.season = theme?.style || '';
+      snow.hidden = !['snow','spring','roses'].includes(theme?.style);
+      for (const label of document.querySelectorAll('.holiday-greeting')) {
+        label.hidden = !theme;
+        label.textContent = theme ? theme.title + ' mübarək!' : '';
+      }
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--brand').trim();
+    }
+    const file = !preview && selection.music && theme ? theme.file : '';
+    if (currentTrack === file) return;
+    currentTrack = file;
+    stop();
+    for (const button of buttons) button.hidden = !file;
+    if (file) track.src = 'assets/' + file + '.mp3';
+    else track.removeAttribute('src');
+    track.load();
+    if (file) play(false);
+  };
   render();
-  play(false);
 })();

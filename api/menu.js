@@ -1,6 +1,7 @@
 const {randomBytes,randomUUID,createHash,createHmac,scrypt,timingSafeEqual} = require('node:crypto');
 const derive = require('node:util').promisify(scrypt);
 const {categories,initialItems} = require('../menu');
+const {holidayThemes,defaultTheme}=require('../themes');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const bootstrap = process.env.PASAM_LOGIN?.trim();
 const reject = (status,message) => { throw Object.assign(new Error(message), {http:status}); };
@@ -84,11 +85,11 @@ function validateDeal(deal,items) {
   return {title:str(deal.title,80),from,until,scope,percent:deal.percent,enabled:deal.enabled};
 }
 // Never persist promotional prices. Select the best deal per item at request time.
-function publicMenu({items,version,deals=[]}) {
+function publicMenu({items,version,deals=[],theme=defaultTheme}) {
   const day=today();
   const active=deals.filter(d=>d.enabled && d.from<=day && day<=d.until)
     .sort((a,b)=>b.percent-a.percent);
-  if(!active.length) return {items,version};
+  if(!active.length) return {items,version,theme};
   const offers=new Map();
   const menu=items.map(p=>{
     const deal=active.find(d=>d.scope==='all'||d.scope==='group:'+p.group||d.scope==='item:'+p.id);
@@ -104,9 +105,9 @@ function publicMenu({items,version,deals=[]}) {
     });
     return {...p,options};
   });
-  return {version:version+':'+[...offers.keys()].join(','),items:menu,offers:[...offers.values()]};
+  return {version:version+':'+[...offers.keys()].join(','),items:menu,theme,offers:[...offers.values()]};
 }
-const adminMenu=data=>({...data,deals:data.deals||[],today:today()});
+const adminMenu=data=>({...data,theme:data.theme||defaultTheme,deals:data.deals||[],today:today()});
 const initial={version:'21',items:initialItems};
 const unavailable='Xidmət müvəqqəti əlçatan deyil. Bir az sonra yenidən cəhd edin.';
 module.exports=async function handler(req,res) {
@@ -176,13 +177,18 @@ module.exports=async function handler(req,res) {
     }
     if(action==='session') return reply({first:account.password===bootstrap});
     if(action==='catalog') return reply(adminMenu((await read('catalog',initial)).data));
-    if(!['create','edit','delete','move','saveDeal','deleteDeal'].includes(action)) invalid();
+    if(!['create','edit','delete','move','saveDeal','deleteDeal','setTheme'].includes(action)) invalid();
     const catalog=await read('catalog',initial);
     if(catalog.data.version!==body.version) conflict();
     const items=[...catalog.data.items];
     let deals=[...(catalog.data.deals||[])];
     const index=items.findIndex(p=>p.id===body.id);
-    if(action==='saveDeal'||action==='deleteDeal'){
+    let theme=catalog.data.theme||defaultTheme;
+    if(action==='setTheme'){
+      const value=body.theme;
+      if(typeof value?.music!=='boolean' || (value.id!=='off' && !holidayThemes.some(t=>t.id===value.id))) invalid();
+      theme={id:value.id,music:value.id!=='off' && value.music};
+    }else if(action==='saveDeal'||action==='deleteDeal'){
       const i=deals.findIndex(d=>d.id===body.id);
       if(i<0 && (body.id!==undefined || action==='deleteDeal')) conflict();
       if(action==='deleteDeal') deals.splice(i,1);
@@ -206,7 +212,7 @@ module.exports=async function handler(req,res) {
         [items[index],items[target]]=[items[target],items[index]];
       }
     }
-    catalog.data={version:randomUUID(),items,deals};
+    catalog.data={version:randomUUID(),items,deals,theme};
     await save('catalog',catalog);
     return reply(adminMenu(catalog.data));
   } catch(e) {

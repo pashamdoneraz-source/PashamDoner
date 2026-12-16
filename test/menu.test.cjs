@@ -109,3 +109,32 @@ test('holiday deals use Baku days, keep base prices and never stack',async t=>{
   now+=1000;
   assert.deepEqual((await call(null,'')).items,base);
 });
+
+test('holiday presets are admin-only, versioned and independent of discounts',async()=>{
+  const {holidayThemes}=require('../themes');
+  data.clear();
+  const start=await call();
+  assert.deepEqual(start.theme,{id:'winter',music:true});
+  const activate={action:'setTheme',version:start.version,theme:{id:'novruz',music:true}};
+  await call(activate,'',401);
+  await call({action:'login',password},'');
+  for(const theme of [null,{id:'fake',music:true},{id:'winter',music:1}]) await call({...activate,theme},session,400);
+  let panel=await call(activate);
+  await call(activate,session,409);
+  assert.deepEqual((await call(null,'')).theme,activate.theme);
+  const deal={title:'Test',percent:10,scope:'all',from:panel.today,until:panel.today,enabled:true};
+  panel=await call({action:'saveDeal',version:panel.version,deal});
+  panel=await call({action:'edit',item:panel.items[0],id:panel.items[0].id,version:panel.version});
+  assert.deepEqual(panel.theme,activate.theme);
+  const discounted=(await call(null,'')).items;
+  assert.ok(discounted[0].options[0].saleCents);
+  for(const {id,file} of holidayThemes){
+    assert.ok(require('node:fs').statSync(require.resolve('../assets/'+file+'.mp3')).size>0);
+    panel=await call({...activate,version:panel.version,theme:{id,music:false}});
+    assert.deepEqual((await call(null,'')).theme,{id,music:false});
+  }
+  await call({...activate,version:panel.version,theme:{id:'off',music:true}});
+  const plain=await call(null,'');
+  assert.deepEqual(plain.theme,{id:'off',music:false});
+  assert.deepEqual(plain.items,discounted);
+});

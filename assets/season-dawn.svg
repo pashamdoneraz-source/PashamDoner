@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88">
+ <g fill="#fff1ae"><path id="glint" d="M14 9L16 18L24 21L16 23L14 32L12 23L4 21L12 18Z"/><use href="#glint" x="212" y="8"/><use href="#glint" x="200" y="43" transform="translate(46 9) scale(.8)"/><circle cx="27" cy="61" r="2.5"/></g>
+ <path fill="#ffcf71" d="M120 18Q66 54 94 58H146Q174 54 120 18M120 2a8 8 0 1 0 9 11A9 9 0 0 1 120 2"/>
+<g fill="#fff0cc"><path d="M91 61H149V82H130Q131 72 120 65Q109 72 110 82H91Z"/>
+<path id="tower" d="M52 82V45L48 41V37H68V41L64 45V82ZM50 34L58 10L66 34ZM68 82V62Q68 55 78 49Q88 55 88 62V82Z"/>
+<use href="#tower" transform="translate(240) scale(-1 1)"/></g>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88">
+ <g fill="#fff1ae"><path id="glint" d="M14 9L16 18L24 21L16 23L14 32L12 23L4 21L12 18Z"/><use href="#glint" x="212" y="8"/><use href="#glint" x="200" y="43" transform="translate(46 9) scale(.8)"/><circle cx="27" cy="61" r="2.5"/></g>
+ <g fill="#ffdb85"><path id="leaves" d="M112 82Q55 79 54 13Q67 21 64 38L75 24Q80 40 70 48L89 41Q89 56 80 59L98 58L94 69ZM51 48Q56 68 81 72L72 59ZM74 76Q88 87 106 81Z"/><use href="#leaves" transform="translate(240) scale(-1 1)"/>
+<path d="M120 7L130 29L155 32L137 49L141 73L120 61L99 73L103 49L85 32L110 29Z"/></g><path fill="#ffb23e" d="M120 7V43L155 32L137 49L141 73L120 43L99 73L103 49L85 32L120 43Z"/>
+</svg>

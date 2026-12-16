@@ -30,6 +30,7 @@ function notify(message){
 }
 function signedOut(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  stopSample();
   desk.hidden=true;
   login.hidden=false;
   $('#messages').replaceChildren();
@@ -61,13 +62,15 @@ async function run(job,button){
 function submit(form,job){
   form.onsubmit=e=>{e.preventDefault();run(()=>job(Object.fromEntries(new FormData(form))),e.submitter)};
 }
+function showTab(id){
+  stopSample();
+  for(const [button,section] of [['products','catalog'],['offers-tab','offers-panel'],['themes-tab','themes-panel'],['reviews','inbox']]){
+    $('#'+section).hidden=section!==id;
+    $('#'+button).setAttribute('aria-pressed',section===id);
+  }
+}
 function showMenu(){
-  $('#offers-panel').hidden=true;
-  $('#offers-tab').setAttribute('aria-pressed',false);
-  $('#catalog').hidden=false;
-  $('#inbox').hidden=true;
-  $('#reviews').setAttribute('aria-pressed',false);
-  $('#products').setAttribute('aria-pressed',true);
+  showTab('catalog');
   draw();
 }
 async function enter(){
@@ -115,6 +118,11 @@ const price=v=>v.price===null?'—':v.price.toFixed(2)+' ₼';
 async function commit(action,fields){
   catalog=await request(action,{...fields,version:catalog.version});
   try { localStorage.setItem('pasam-menu-version',catalog.version) } catch { /* Private browsing */ }
+  if(action==='setTheme'){
+    drawThemes();
+    notify(catalog.theme.id==='off'?'Bayram mövzusu söndürüldü':'Mövzu yeniləndi');
+    return;
+  }
   if(action==='saveDeal'||action==='deleteDeal'){
     $('#discount').close();
     drawDeals();
@@ -264,36 +272,13 @@ function messages({entries}){
 }
 $('#reviews').onclick=$('#refresh').onclick=()=>run(async()=>{
   const data=await request('notes');
-  $('#catalog').hidden=true;
-  $('#offers-panel').hidden=true;
-  $('#offers-tab').setAttribute('aria-pressed',false);
-  $('#inbox').hidden=false;
-  $('#reviews').setAttribute('aria-pressed',true);
-  $('#products').setAttribute('aria-pressed',false);
+  showTab('inbox');
   messages(data);
 });
 window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()});
 enter().catch(()=>{desk.hidden=true;login.hidden=false;login.querySelector('[role=alert]').textContent=''});
 
-// Fixed dates follow https://president.az/az/pages/view/azerbaijan/holidays
-// Novruz is a suggested range. Religious dates require the year's official decision.
-const holidays=[
-  ['Yeni il bayramı','01-01','01-02'],
-  ['Novruz bayramı','03-20','03-24'],
-  ['Ramazan bayramı'],['Qurban bayramı'],
-  ['Beynəlxalq Qadınlar Günü','03-08'],
-  ['Faşizm üzərində Qələbə Günü','05-09'],
-  ['Müstəqillik Günü','05-28'],
-  ['Milli Qurtuluş Günü','06-15'],
-  ['Silahlı Qüvvələr Günü','06-26'],
-  ['Dövlət Suverenliyi Günü','09-20'],
-  ['Müstəqilliyin Bərpası Günü','10-18'],
-  ['Zəfər Günü','11-08'],
-  ['Dövlət Bayrağı Günü','11-09'],
-  ['Konstitusiya Günü','11-12'],
-  ['Milli Dirçəliş Günü','11-17'],
-  ['Dünya Azərbaycanlılarının Həmrəyliyi Günü','12-31']
-];
+const holidays=holidayThemes.map(({title,from,until})=>[title,from,until]);
 const dealForm=$('#deal-form'),holiday=$('#holiday');
 const fields=dealForm.elements;
 let editingDeal;
@@ -328,11 +313,7 @@ function drawDeals(){
 }
 $('#offers-tab').onclick=()=>run(async()=>{
   catalog=await request('catalog');
-  $('#catalog').hidden=$('#inbox').hidden=true;
-  $('#offers-panel').hidden=false;
-  $('#products').setAttribute('aria-pressed',false);
-  $('#reviews').setAttribute('aria-pressed',false);
-  $('#offers-tab').setAttribute('aria-pressed',true);
+  showTab('offers-panel');
   drawDeals();
 });
 function preview(){
@@ -340,7 +321,7 @@ function preview(){
   const percent=Number(fields.percent.value), scope=fields.scope.value;
   const sample=catalog.items.find(p=>!blocked(p)&&(scope==='all'||scope==='group:'+p.group||scope==='item:'+p.id));
   const option=sample?.options.find(v=>!v.blocked && v.price!==null);
-  const out=$('#preview');
+  const out=$('#theme-preview');
   out.hidden=!option||!Number.isInteger(percent)||percent<1||percent>100;
   if(!out.hidden){
     const cents=Math.round(option.price*100);
@@ -393,3 +374,75 @@ submit(dealForm,async values=>{
   if(!deal.title.trim()) throw Error('Kampaniyanın adını yazın.');
   await commit('saveDeal',{id:editingDeal?.id,deal});
 });
+
+const sample=$('#sample'),themePreview=$('#theme-preview'),music=$('#theme-music');
+let sampleButton;
+function stopSample(){
+  sample.pause();
+  if(sampleButton) sampleButton.textContent='▷ Dinlə';
+  sampleButton=null;
+}
+sample.onended=stopSample;
+sample.onerror=()=>{stopSample();notify('Musiqini yükləmək mümkün olmadı.')};
+function listen(theme,control){
+  const same=sampleButton===control;
+  stopSample();
+  if(same) return;
+  sampleButton=control;
+  control.textContent='Ⅱ Dayandır';
+  sample.src='/assets/'+theme.file+'.mp3';
+  sample.volume=0.5;
+  return sample.play().catch(e=>{
+    if(e.name!=='AbortError'){stopSample();notify('Musiqini açmaq mümkün olmadı.')}
+  });
+}
+function showPreview(theme){
+  $('#preview-title').textContent=theme.title;
+  themePreview.querySelector('iframe').src='/?previewTheme='+theme.id;
+  themePreview.showModal();
+}
+themePreview.onclose=()=>themePreview.querySelector('iframe').removeAttribute('src');
+function applyTheme(id,withMusic){
+  stopSample();
+  return commit('setTheme',{theme:{id,music:withMusic}});
+}
+function drawThemes(){
+  stopSample();
+  const selected=catalog.theme;
+  const active=holidayThemes.find(t=>t.id===selected.id);
+  $('#active-theme').textContent=active?.title||'Adi görünüş';
+  music.checked=selected.music;
+  music.disabled=$('#theme-off').disabled=!active;
+  const list=$('#theme-list');
+  list.replaceChildren();
+  for(const theme of holidayThemes){
+    const current=theme===active;
+    const card=node('article','','box theme-card');
+    card.dataset.season=theme.style;
+    card.dataset.holiday=theme.id;
+    const cover=button('',()=>showPreview(theme),'swatch');
+    cover.setAttribute('aria-label',theme.title+' · Ön baxış');
+    cover.append(node('span','','season-art'),node('span','Ön baxış','look'));
+    const row=node('div','','sample-row');
+    const listenButton=button('▷ Dinlə',()=>listen(theme,listenButton));
+    row.append(node('small',theme.song),listenButton);
+    const action=button(current?'✓ Aktivdir':'Aktivləşdir',()=>applyTheme(theme.id,active?selected.music:true),current?'selected':'primary');
+    action.disabled=current;
+    card.append(cover,node('h2',theme.title),row,action);
+    list.append(card);
+  }
+}
+$('#themes-tab').onclick=()=>run(async()=>{
+  catalog=await request('catalog');
+  showTab('themes-panel');
+  drawThemes();
+});
+$('#theme-off').onclick=()=>run(async()=>{
+  $('#theme-off').disabled=true;
+  try {await applyTheme('off',false)}
+  finally {$('#theme-off').disabled=catalog?.theme.id==='off'}
+});
+music.onchange=()=>run(async()=>{
+  try {await applyTheme(catalog.theme.id,music.checked)}
+  finally {music.checked=!!catalog?.theme.music}
+},music);

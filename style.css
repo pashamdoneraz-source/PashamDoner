@@ -360,7 +360,7 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
 
 /* Anchor the brim to the rounded corner of the white frame. */
 .intro-logo{position:relative}
-.intro-logo::after{
+[data-season="snow"] .intro-logo::after{
  content:"";position:absolute;left:5.5%;top:6%;width:32%;aspect-ratio:150/112;
  background:url("assets/santa-hat.svg") center/contain no-repeat;
  transform-origin:60% 74%;transform:translate(-60%,-74%) rotate(-30deg);
@@ -368,7 +368,7 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
 }
 @media(max-height:640px){
  .intro{--overlap:26px}
- .intro-logo::after{width:25%}
+ [data-season="snow"] .intro-logo::after{width:25%}
 }
 .music{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--dark);background:var(--wash);border:1px solid var(--line)}
 .music svg{width:21px;height:21px;stroke-width:2}

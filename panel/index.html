@@ -6,9 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Paşam Dönər · İdarəetmə</title>
 <link rel="icon" href="/assets/pasam-chef.svg">
-<link rel="stylesheet" href="/panel/panel.css?v=3">
+<link rel="stylesheet" href="/panel/panel.css?v=4">
+<link rel="stylesheet" href="/themes.css?v=1">
 <script defer src="/menu.js?v=23"></script>
-<script defer src="/panel/panel.js?v=4"></script>
+<script defer src="/themes.js?v=1"></script>
+<script defer src="/panel/panel.js?v=5"></script>
 </head>
 <body>
 <main>
@@ -24,7 +26,7 @@
     <header><img src="/assets/pasam-fast-food.svg" alt="Paşam Dönər"><div><strong>Masazır</strong><small>İdarəetmə paneli</small></div>
       <button id="password">Şifrəni dəyiş</button><button id="logout">Çıxış</button>
     </header>
-    <nav><button id="products" aria-pressed="true">Menyu</button><button id="offers-tab" aria-pressed="false">Endirimlər</button><button id="reviews" aria-pressed="false">Rəylər</button><a href="/" target="_blank" rel="noopener">Sayta bax ↗</a></nav>
+    <nav><button id="products" aria-pressed="true">Menyu</button><button id="offers-tab" aria-pressed="false">Endirimlər</button><button id="themes-tab" aria-pressed="false">Mövzular</button><button id="reviews" aria-pressed="false">Rəylər</button><a href="/" target="_blank" rel="noopener">Sayta bax ↗</a></nav>
     <p id="first" hidden>İlk giriş şifrəsini “Şifrəni dəyiş” düyməsi ilə yeniləyin.</p>
     <p role="alert"></p>
     <section id="catalog">
@@ -40,6 +42,17 @@
       <div class="bar"><h1>Bayram endirimləri</h1><button class="primary" id="new-deal">＋ Endirim əlavə et</button></div>
       <p>Tarixlər Bakı vaxtı ilə hesablanır. Bir məhsula bir neçə endirim düşərsə, ən yüksək faiz tətbiq olunur.</p>
       <div id="deals"></div>
+    </section>
+    <section id="themes-panel" hidden>
+      <h1>Bayram mövzuları</h1>
+      <p>Bir mövzunu aktivləşdirəndə əvvəlki mövzu əvəz olunur. Qiymətlər və endirimlər dəyişmir.</p>
+      <div class="box theme-status">
+        <div><small>Saytda aktivdir</small><strong id="active-theme"></strong></div>
+        <label class="check"><input type="checkbox" id="theme-music">Saytda musiqi</label>
+        <button id="theme-off">Mövzunu söndür</button>
+      </div>
+      <div id="theme-list"></div>
+      <audio id="sample" preload="none"></audio>
     </section>
     <section id="inbox" hidden>
       <div class="bar"><h1>Özəl rəylər</h1><button id="refresh">Yenilə</button></div>
@@ -89,6 +102,10 @@
     <label>Yeni şifrəni təkrarlayın<input type="password" name="repeat" required maxlength="128" autocomplete="new-password"></label>
     <p role="alert"></p><button class="primary">Yadda saxla</button>
   </form>
+</dialog>
+<dialog id="theme-preview" aria-labelledby="preview-title">
+  <div class="bar"><h2 id="preview-title"></h2><button data-close aria-label="Bağla">×</button></div>
+  <iframe title="Saytın ilkin görünüşü" inert></iframe>
 </dialog>
 <div id="toast" role="status"></div>
 </body>

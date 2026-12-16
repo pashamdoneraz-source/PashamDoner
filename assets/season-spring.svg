@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88">
+ <g fill="#fff1ae"><path id="glint" d="M14 9L16 18L24 21L16 23L14 32L12 23L4 21L12 18Z"/><use href="#glint" x="212" y="8"/><use href="#glint" x="200" y="43" transform="translate(46 9) scale(.8)"/><circle cx="27" cy="61" r="2.5"/></g>
+ <defs><g id="egg"><path fill="#ffca45" d="M0 1C14 1 28 43 0 43S-14 1 0 1"/><path fill="none" stroke="#ef4959" stroke-width="5" d="M-14 26l7-6 7 6 7-6 7 6"/><path stroke="#fff" stroke-width="3" d="M-12 34H12M-9 13H9"/></g></defs><use href="#egg" transform="translate(40 39) rotate(-19)"/>
+<use href="#egg" transform="translate(199 39) rotate(19)"/>
+<path fill="#c5ed65" d="M82 73Q78 40 58 17L81 30L78 6L100 36L104 3L116 29L130 1L132 34L152 5L149 36L167 17L157 73Z"/>
+<path fill="#6fc952" d="M84 73L67 31L94 48L90 17L107 48L116 14L127 48L144 17L140 47L174 23L156 73Z"/>
+<path fill="#f23b46" d="M77 46H162V58H77Z M119 52Q72 18 92 53Q75 84 119 52Q165 82 148 53Q166 21 119 52"/>
+<circle fill="#ffdc67" cx="120" cy="52" r="8"/><path fill="#ffebc9" d="M65 69H175L162 82H78Z"/>
+</svg>

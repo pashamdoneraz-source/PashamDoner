@@ -14,7 +14,7 @@ http.createServer((req,res) => {
   }
   const file = route === '/' ? '/index.html' : route;
   const missing = () => res.writeHead(404).end();
-  if (!/^\/(index\.html|style\.css|app\.js|winter\.js|menu\.js|assets\/[a-zA-Z0-9_-]+\.(png|jpg|webp|svg|ttf|mp3))$/.test(file)) return missing();
+  if (!/^\/(index\.html|style\.css|app\.js|winter\.js|themes\.(js|css)|menu\.js|assets\/[a-zA-Z0-9_-]+\.(png|jpg|webp|svg|ttf|mp3))$/.test(file)) return missing();
   fs.readFile(path.join(__dirname,file), (err,data) => {
     if (err) return missing();
     res.writeHead(200, {'Content-Type':types[path.extname(file)], 'Cache-Control':'no-cache'});
