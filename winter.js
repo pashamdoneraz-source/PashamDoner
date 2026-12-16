@@ -18,54 +18,76 @@
 
   const track = document.querySelector('#winter-track');
   const buttons = document.querySelectorAll('.music');
-  const key = 'pasam-winter-muted';
-  const volume = 0.5;
-  let muted = false;
-  let context;
-  let waiting = false;
-  try { muted = localStorage.getItem(key) === 'yes'; } catch {}
-  track.volume = volume;
-  // On iOS the media element can ignore volume, so attenuate through Web Audio.
-  const needsGain = track.volume !== volume;
+  const targetVolume = 0.5;
+  const fadeDuration = 3200;
+  let enabled = true;
+  let context, gain, frame;
+  // Some mobile browsers ignore or reject volume changes on the element.
+  try { track.volume = 0.001; } catch {}
+  const needsGain = track.volume > 0.01;
+
   function render() {
-    const on = !track.paused && !track.error;
     for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(on));
-      button.title = on ? 'Musiqini söndür' : 'Musiqini aç';
+      button.setAttribute('aria-pressed', String(enabled));
+      button.title = enabled ? 'Musiqini söndür' : 'Musiqini aç';
       button.setAttribute('aria-label', button.title);
-      button.querySelector('use').setAttribute('href', on ? '#speaker' : '#silent');
+      button.querySelector('use').setAttribute('href', enabled ? '#speaker' : '#silent');
     }
   }
+
+  function setLevel(value) {
+    if (gain) gain.gain.value = value;
+    else if (!needsGain) track.volume = value;
+  }
+
+  function fadeIn() {
+    cancelAnimationFrame(frame);
+    const start = performance.now();
+    function tick(now) {
+      if (!enabled || track.paused) return;
+      const t = Math.min(1, (now - start) / fadeDuration);
+      setLevel(targetVolume * t * t * (3 - 2 * t));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    track.pause();
+    setLevel(0);
+  }
+
   async function play(gesture) {
-    if (document.hidden || muted || waiting || !track.paused) return;
-    if (needsGain && !gesture && !context) return;
-    waiting = true;
+    if (!enabled || document.hidden) return;
+    if (needsGain && !context && !gesture) return;
     try {
       if (needsGain && !context) {
         const Audio = window.AudioContext || window.webkitAudioContext;
-        if (Audio) {
-          const ctx = new Audio();
-          const gain = ctx.createGain();
-          gain.gain.value = volume;
-          ctx.createMediaElementSource(track).connect(gain).connect(ctx.destination);
-          context = ctx;
-        }
+        const ctx = new Audio();
+        const output = ctx.createGain();
+        output.gain.value = 0;
+        ctx.createMediaElementSource(track).connect(output).connect(ctx.destination);
+        context = ctx;
+        gain = output;
       }
-      if (context && context.state !== 'running') context.resume().catch(() => track.pause());
+      if (context && context.state !== 'running') context.resume().catch(stop);
+      if (!track.paused) return;
+      setLevel(0.001);
       await track.play();
-    } catch {
-      // Autoplay may require a tap. Keep the silent icon until playback succeeds.
-    } finally {
-      waiting = false;
-      render();
+    } catch (error) {
+      // Leave music enabled while waiting for the first user gesture.
+      if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
+        enabled = false;
+        render();
+      }
     }
   }
   for (const button of buttons) {
     button.addEventListener('click', () => {
-      muted = !track.paused;
-      try { localStorage.setItem(key, muted ? 'yes' : 'no'); } catch {}
-      if (muted) track.pause();
-      else play(true);
+      enabled = !enabled;
+      if (enabled) play(true);
+      else stop();
       render();
     });
   }
@@ -76,9 +98,13 @@
   document.addEventListener('pointerup', unlock);
   document.addEventListener('click', unlock);
   document.addEventListener('keydown', unlock);
-  for (const type of ['play','playing','pause','error']) track.addEventListener(type, render);
+  // A buffer refill also emits 'playing'. Do not restart a completed fade.
+  track.addEventListener('playing', () => {
+    if (!enabled || document.hidden) stop();
+    else if ((gain ? gain.gain.value : track.volume) < 0.002) fadeIn();
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) track.pause();
+    if (document.hidden) stop();
     else play(false);
   });
   render();

@@ -358,14 +358,17 @@ dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
-/* Seasonal decoration stays outside the logo artwork. */
-.holiday-logo{display:block;position:relative}
-.holiday-logo::after{content:"";position:absolute;left:-8%;bottom:78%;width:37%;aspect-ratio:150/112;background:url("assets/santa-hat.svg") center/contain no-repeat;transform:rotate(-13deg);filter:drop-shadow(0 2px 2px #74191435);pointer-events:none}
-.topbar .holiday-logo::after{width:31%;left:-3%;bottom:77%}
-.topbar h1{padding-top:clamp(15px,4.5vw,25px)}
-@media(max-height:580px){
- .intro-logo .holiday-logo::after{width:29%;bottom:77%;left:-4%}
+/* Anchor the brim to the rounded corner of the white frame. */
+.intro-logo{position:relative}
+.intro-logo::after{
+ content:"";position:absolute;left:5.5%;top:6%;width:32%;aspect-ratio:150/112;
+ background:url("assets/santa-hat.svg") center/contain no-repeat;
+ transform-origin:60% 74%;transform:translate(-60%,-74%) rotate(-30deg);
+ filter:drop-shadow(0 2px 2px #74191435);pointer-events:none
+}
+@media(max-height:640px){
  .intro{--overlap:26px}
+ .intro-logo::after{width:25%}
 }
 .music{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--dark);background:var(--wash);border:1px solid var(--line)}
 .music svg{width:21px;height:21px;stroke-width:2}

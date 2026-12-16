@@ -9,10 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/pasam-chef.svg">
   <link rel="preload" href="assets/montserrat.ttf" as="font" crossorigin>
   <link rel="preload" href="assets/pasam-fast-food.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <script src="menu.js?v=23" defer></script>
   <script src="app.js?v=23" defer></script>
-  <script src="winter.js?v=1" defer></script>
+  <script src="winter.js?v=2" defer></script>
 </head>
 <body>
 <audio id="winter-track" preload="none" loop src="assets/snow.mp3"></audio>
@@ -37,12 +37,12 @@
         <button id="share" type="button" aria-label="Səhifəni paylaş" title="Paylaş" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
         </button>
-        <button type="button" class="music" aria-label="Musiqini aç" aria-pressed="false"><svg aria-hidden="true"><use href="#silent"/></svg></button>
+        <button type="button" class="music" aria-label="Musiqini söndür" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
         <span id="share-status" role="status"></span>
       </div>
     </div>
     <div class="intro-center">
-      <div class="intro-logo"><span class="holiday-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high"></span></div>
+      <div class="intro-logo"><img src="assets/pasam-fast-food.svg" width="420" height="150" alt="" fetchpriority="high"></div>
       <h1>Paşam Dönər</h1>
       <p class="specialties">Halal dönər <span>•</span> Pide <span>•</span> Pizza <span>•</span> Burger</p>
       <div class="intro-actions">
@@ -108,14 +108,14 @@
 <div id="menu" tabindex="-1" hidden>
 <header>
   <div class="wrap topbar">
-    <h1><a class="back-home" href="#home" aria-label="Ana səhifəyə qayıt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span class="holiday-logo"><img src="assets/pasam-fast-food.svg" alt="Paşam Dönər" width="180" height="64"></span></a><span class="sr-only">Menyu və sifariş</span></h1>
+    <h1><a class="back-home" href="#home" aria-label="Ana səhifəyə qayıt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="assets/pasam-fast-food.svg" alt="Paşam Dönər" width="180" height="64"></a><span class="sr-only">Menyu və sifariş</span></h1>
     <a class="location" data-map target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-city></span> filialı</a>
     <a class="phone" data-phone aria-label="Filiala zəng et"><svg><use href="#phone"/></svg><span></span></a>
     <a class="pill whatsapp" target="_blank" rel="noopener" data-chat aria-label="WhatsApp-la yaz"><svg><use href="#wa"/></svg><span>WhatsApp</span></a>
   </div>
 </header>
 <nav aria-label="Menyu kateqoriyaları">
-  <div class="wrap menu-tools"><div id="categories"></div><button type="button" class="music" aria-label="Musiqini aç" aria-pressed="false"><svg aria-hidden="true"><use href="#silent"/></svg></button></div>
+  <div class="wrap menu-tools"><div id="categories"></div><button type="button" class="music" aria-label="Musiqini söndür" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button></div>
 </nav>
 <p id="loading" role="status">Menyu yüklənir…</p>
 <p id="load-error" role="alert" hidden>Menyu yenilənmədi. <button id="retry">Yenidən yoxla</button></p>
